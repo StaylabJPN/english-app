@@ -583,9 +583,14 @@
     let selectedOrder = [];
     let calDate = new Date();
     let modalOpen = false;
+    let lastWeakId = null;
 
     let session = {
       finished: false,
+      vocabSet: [],
+      grammarSet: [],
+      vocabIndex: 0,
+      grammarIndex: 0,
       vocabDone: 0,
       grammarDone: 0,
       correct: 0,
@@ -684,6 +689,57 @@
       return a;
     }
 
+    // 重複なしで問題セットを生成（不足分のみ補完し、直前と同一IDは連続させない）
+    function buildQuestionSet(sourceList, count) {
+      if (!Array.isArray(sourceList) || !sourceList.length) return [];
+      const filtered = sourceList.filter(x => inRange(x.p));
+      const set = [];
+      const usedIds = new Set();
+
+      for (const item of shuffle(filtered)) {
+        if (set.length >= count) break;
+        if (!usedIds.has(item.id)) {
+          set.push(item);
+          usedIds.add(item.id);
+        }
+      }
+
+      if (set.length < count) {
+        const fallbackPool = shuffle(sourceList.filter(x => !usedIds.has(x.id)));
+        for (const item of fallbackPool) {
+          if (set.length >= count) break;
+          set.push(item);
+          usedIds.add(item.id);
+        }
+      }
+
+      if (set.length < count) {
+        const cyclePool = shuffle(sourceList);
+        let prevId = set.length ? set[set.length - 1].id : null;
+        while (set.length < count) {
+          const candidates = cyclePool.filter(x => x.id !== prevId);
+          const pickPool = candidates.length ? candidates : cyclePool;
+          const chosen = pickPool[set.length % pickPool.length];
+          set.push(chosen);
+          prevId = chosen.id;
+        }
+      } else {
+        // 補完で連続したケースの念押し調整
+        for (let i = 1; i < set.length; i++) {
+          if (set[i].id === set[i - 1].id) {
+            const swapIdx = set.findIndex((x, j) => j > i && x.id !== set[i - 1].id && (!set[i + 1] || x.id !== set[i + 1].id));
+            if (swapIdx !== -1) {
+              const tmp = set[i];
+              set[i] = set[swapIdx];
+              set[swapIdx] = tmp;
+            }
+          }
+        }
+      }
+
+      return set;
+    }
+
     function vocabCategory(item) {
       const en = String(item.en || "").toLowerCase();
       const ja = String(item.ja || "");
@@ -728,6 +784,10 @@
       clearAdvanceTimer();
       session = {
         finished: false,
+        vocabSet: buildQuestionSet(VOCAB, GOAL_VOCAB),
+        grammarSet: buildQuestionSet(GRAMMAR, GOAL_GRAMMAR),
+        vocabIndex: 0,
+        grammarIndex: 0,
         vocabDone: 0,
         grammarDone: 0,
         correct: 0,
@@ -750,9 +810,11 @@
         if (type === "vocab") {
           db.dailyVocab[k] = (db.dailyVocab[k] || 0) + 1;
           session.vocabDone += 1;
+          session.vocabIndex += 1;
         } else {
           db.dailyGrammar[k] = (db.dailyGrammar[k] || 0) + 1;
           session.grammarDone += 1;
+          session.grammarIndex += 1;
         }
         if (ok) session.correct += 1;
         else if (meta) session.mistakes.push(meta);
@@ -805,11 +867,13 @@
       clearAdvanceTimer();
       answered = false;
       if (mode === "vocab") {
-        const pool = VOCAB.filter(v => inRange(v.p));
-        currentQ = pool.length ? { type: "vocab", item: pool[Math.floor(Math.random() * pool.length)] } : null;
+        if (!session.vocabSet.length) session.vocabSet = buildQuestionSet(VOCAB, GOAL_VOCAB);
+        const item = session.vocabSet[session.vocabIndex % session.vocabSet.length];
+        currentQ = item ? { type: "vocab", item } : null;
       } else if (mode === "grammar") {
-        const pool = GRAMMAR.filter(g => inRange(g.p));
-        currentQ = pool.length ? { type: "grammar", item: pool[Math.floor(Math.random() * pool.length)] } : null;
+        if (!session.grammarSet.length) session.grammarSet = buildQuestionSet(GRAMMAR, GOAL_GRAMMAR);
+        const item = session.grammarSet[session.grammarIndex % session.grammarSet.length];
+        currentQ = item ? { type: "grammar", item } : null;
       } else {
         const list = [];
         for (const id of Object.keys(db.weakStreak)) {
@@ -818,7 +882,14 @@
           const g = GRAMMAR.find(x => x.id === id);
           if (g) list.push({ type: "grammar", item: g });
         }
-        currentQ = list.length ? list[Math.floor(Math.random() * list.length)] : null;
+        if (!list.length) {
+          currentQ = null;
+        } else {
+          const candidates = list.length > 1 ? list.filter(x => x.item.id !== lastWeakId) : list;
+          const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+          lastWeakId = chosen.item.id;
+          currentQ = chosen;
+        }
       }
       renderHud();
       renderQuestion();
@@ -1121,6 +1192,7 @@
 
     document.querySelectorAll(".tab").forEach(b => {
       b.onclick = () => {
+        clearAdvanceTimer();
         session.finished = false;
         mode = b.dataset.mode;
         syncTabs();
@@ -1130,7 +1202,20 @@
 
     document.getElementById("range-sel").onchange = (e) => {
       range = e.target.value;
-      if (!session.finished) pickQuestion();
+      if (session.finished) return;
+      if (mode !== "weak") {
+        session.vocabSet = buildQuestionSet(VOCAB, GOAL_VOCAB);
+        session.grammarSet = buildQuestionSet(GRAMMAR, GOAL_GRAMMAR);
+        session.vocabIndex = 0;
+        session.grammarIndex = 0;
+        session.vocabDone = 0;
+        session.grammarDone = 0;
+        session.mistakes = [];
+        session.correct = 0;
+        mode = "vocab";
+        syncTabs();
+      }
+      pickQuestion();
     };
 
     document.getElementById("dir-btn").onclick = () => {
@@ -1171,7 +1256,7 @@
     };
 
     renderHud();
-    pickQuestion();
+    startNewSession("vocab");
   </script>
 </body>
 </html>
