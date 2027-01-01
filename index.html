@@ -20,8 +20,8 @@
       --ng-bg: #FEE2E2;
       --ng-bd: #DC2626;
       --ng-tx: #7F1D1D;
-      --over-bg: #FEF3C7;
-      --over-tx: #B45309;
+      --over-bg: #FFE8C7;
+      --over-tx: #C2410C;
       --font: "BIZ UDPGothic", "BIZ UDPゴシック", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -69,9 +69,9 @@
       gap: 4px;
     }
     .pill.done {
-      background: var(--ok-bg);
-      border-color: var(--ok-bd);
-      color: var(--ok-tx);
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: var(--text);
     }
     .pill.over {
       background: var(--over-bg);
@@ -105,7 +105,6 @@
       background: var(--orange);
       transition: width 0.2s ease;
     }
-    .progress-fill.done { background: var(--ok-bd); }
     .card {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -265,7 +264,7 @@
       padding: 8px 12px;
       font-size: 12px;
       font-weight: 700;
-      line-height: 1.35;
+      line-height: 1.4;
       display: none;
     }
     .fb.show.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-bd); color: var(--ok-tx); }
@@ -435,14 +434,14 @@
   <div class="shell">
     <div class="top-pills">
       <button type="button" class="pill" id="streak-pill">連続 <span id="streak-val">0</span>日</button>
-      <button type="button" class="pill" id="step-pill">単語 0/10</button>
+      <button type="button" class="pill" id="step-pill">今回の進み具合 単語 0/10</button>
       <button type="button" class="pill" id="cal-open-btn">カレンダー</button>
     </div>
 
     <div class="progress-wrap">
       <div class="progress-meta">
-        <span class="pill" id="time-pill" style="min-height:24px;padding:2px 8px;font-size:11px;">時間 <span id="time-txt">0:00/3:00</span></span>
-        <span>単語 <span id="vocab-txt">0/10</span> ・ 語順 <span id="gram-txt">0/5</span></span>
+        <span class="pill" id="time-pill" style="min-height:24px;padding:2px 8px;font-size:11px;">今日の達成 <span id="time-txt">0:00/3:00</span></span>
+        <span>単 <span id="vocab-txt">0/10</span>・順 <span id="gram-txt">0/5</span></span>
         <span id="goal-status">未達成</span>
       </div>
       <div class="progress-track">
@@ -515,25 +514,26 @@
     const GOAL_SEC = 180;
     const GOAL_VOCAB = 10;
     const GOAL_GRAMMAR = 5;
+    const AUTO_ADVANCE_MS = 950;
     const STORAGE_KEY = "jh1_sunshine_3min_v2";
     const LEGACY_KEYS = ["jh1_sunshine_3min_v1"];
     const VOCAB = (typeof VOCAB_DATA !== "undefined" && Array.isArray(VOCAB_DATA)) ? VOCAB_DATA : [];
 
     const GRAMMAR = [
-      { id: "g1", p: 12, unit: "be動詞", ja: "私は大阪出身です。", words: ["I", "am", "from", "Osaka"], punct: ".", hint: "be from 〜 で「〜出身」。" },
-      { id: "g2", p: 23, unit: "be動詞・否定", ja: "彼は私の友だちではありません。", words: ["He", "is", "not", "my", "friend"], punct: ".", hint: "be動詞の後ろに not。" },
-      { id: "g3", p: 30, unit: "一般動詞・否定", ja: "私はテニスをしません。", words: ["I", "do", "not", "play", "tennis"], punct: ".", hint: "一般動詞の否定は do not。" },
-      { id: "g4", p: 31, unit: "一般動詞・疑問", ja: "あなたは毎日音楽を聞きますか？", words: ["Do", "you", "listen", "to music", "every day"], punct: "?", hint: "文頭に Do を置く。" },
-      { id: "g5", p: 34, unit: "How many", ja: "あなたは本を何冊持っていますか？", words: ["How", "many", "books", "do", "you", "have"], punct: "?", hint: "How many の後ろは複数形。" },
-      { id: "g6", p: 52, unit: "Who", ja: "あの少年はだれですか？", words: ["Who", "is", "that", "boy"], punct: "?", hint: "人をたずねる疑問詞は Who。" },
-      { id: "g7", p: 55, unit: "What", ja: "あなたの好きな教科は何ですか？", words: ["What", "is", "your", "favorite", "subject"], punct: "?", hint: "What + be動詞の疑問文。" },
-      { id: "g8", p: 62, unit: "三単現", ja: "ケンは毎日英語を勉強します。", words: ["Ken", "studies", "English", "every day"], punct: ".", hint: "study → studies。" },
-      { id: "g9", p: 62, unit: "Does", ja: "彼女は放課後ピアノを弾きますか？", words: ["Does", "she", "play", "the piano", "after school"], punct: "?", hint: "Does の後ろは原形 play。" },
-      { id: "g10", p: 72, unit: "Why・頻度", ja: "なぜあなたはいつも一生懸命勉強するのですか？", words: ["Why", "do", "you", "always", "study", "hard"], punct: "?", hint: "always は一般動詞の前。" },
-      { id: "g11", p: 100, unit: "現在進行形", ja: "私たちは今、公園で走っています。", words: ["We", "are", "running", "in the park", "now"], punct: ".", hint: "be動詞 + ing形。" },
-      { id: "g12", p: 110, unit: "過去・疑問", ja: "あなたは昨夜何をしましたか？", words: ["What", "did", "you", "do", "last night"], punct: "?", hint: "did の後ろは原形 do。" },
-      { id: "g13", p: 113, unit: "過去・規則", ja: "私は昨日、京都を訪れました。", words: ["I", "visited", "Kyoto", "yesterday"], punct: ".", hint: "visit + ed。" },
-      { id: "g14", p: 124, unit: "be過去", ja: "彼らは昨日、図書館にいました。", words: ["They", "were", "in the library", "yesterday"], punct: ".", hint: "They の過去は were。" }
+      { id: "g1", p: 12, unit: "be動詞", ja: "私は大阪出身です。", words: ["I", "am", "from", "Osaka"], punct: ".", hint: "be from 〜 で「〜出身」。", example: "I am from Osaka." },
+      { id: "g2", p: 23, unit: "be動詞・否定", ja: "彼は私の友だちではありません。", words: ["He", "is", "not", "my", "friend"], punct: ".", hint: "be動詞の後ろに not。", example: "He is not my friend." },
+      { id: "g3", p: 30, unit: "一般動詞・否定", ja: "私はテニスをしません。", words: ["I", "do", "not", "play", "tennis"], punct: ".", hint: "一般動詞の否定は do not。", example: "I do not play tennis." },
+      { id: "g4", p: 31, unit: "一般動詞・疑問", ja: "あなたは毎日音楽を聞きますか？", words: ["Do", "you", "listen", "to music", "every day"], punct: "?", hint: "文頭に Do を置く。", example: "Do you listen to music every day?" },
+      { id: "g5", p: 34, unit: "How many", ja: "あなたは本を何冊持っていますか？", words: ["How", "many", "books", "do", "you", "have"], punct: "?", hint: "How many の後ろは複数形。", example: "How many books do you have?" },
+      { id: "g6", p: 52, unit: "Who", ja: "あの少年はだれですか？", words: ["Who", "is", "that", "boy"], punct: "?", hint: "人をたずねる疑問詞は Who。", example: "Who is that boy?" },
+      { id: "g7", p: 55, unit: "What", ja: "あなたの好きな教科は何ですか？", words: ["What", "is", "your", "favorite", "subject"], punct: "?", hint: "What + be動詞の疑問文。", example: "What is your favorite subject?" },
+      { id: "g8", p: 62, unit: "三単現", ja: "ケンは毎日英語を勉強します。", words: ["Ken", "studies", "English", "every day"], punct: ".", hint: "study → studies。", example: "Ken studies English every day." },
+      { id: "g9", p: 62, unit: "Does", ja: "彼女は放課後ピアノを弾きますか？", words: ["Does", "she", "play", "the piano", "after school"], punct: "?", hint: "Does の後ろは原形 play。", example: "Does she play the piano after school?" },
+      { id: "g10", p: 72, unit: "Why・頻度", ja: "なぜあなたはいつも一生懸命勉強するのですか？", words: ["Why", "do", "you", "always", "study", "hard"], punct: "?", hint: "always は一般動詞の前。", example: "Why do you always study hard?" },
+      { id: "g11", p: 100, unit: "現在進行形", ja: "私たちは今、公園で走っています。", words: ["We", "are", "running", "in the park", "now"], punct: ".", hint: "be動詞 + ing形。", example: "We are running in the park now." },
+      { id: "g12", p: 110, unit: "過去・疑問", ja: "あなたは昨夜何をしましたか？", words: ["What", "did", "you", "do", "last night"], punct: "?", hint: "did の後ろは原形 do。", example: "What did you do last night?" },
+      { id: "g13", p: 113, unit: "過去・規則", ja: "私は昨日、京都を訪れました。", words: ["I", "visited", "Kyoto", "yesterday"], punct: ".", hint: "visit + ed。", example: "I visited Kyoto yesterday." },
+      { id: "g14", p: 124, unit: "be過去", ja: "彼らは昨日、図書館にいました。", words: ["They", "were", "in the library", "yesterday"], punct: ".", hint: "They の過去は were。", example: "They were in the library yesterday." }
     ];
 
     function dateKey(d = new Date()) {
@@ -578,9 +578,11 @@
     let reverseVocab = false;
     let currentQ = null;
     let answered = false;
+    let advanceTimer = null;
     let chipsAll = [];
     let selectedOrder = [];
     let calDate = new Date();
+    let modalOpen = false;
 
     let session = {
       finished: false,
@@ -591,6 +593,13 @@
       timerStarted: false,
       mistakes: []
     };
+
+    function clearAdvanceTimer() {
+      if (advanceTimer) {
+        clearTimeout(advanceTimer);
+        advanceTimer = null;
+      }
+    }
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -638,9 +647,9 @@
       document.getElementById("gram-txt").textContent = `${gDisp}/${GOAL_GRAMMAR}`;
 
       const stepPill = document.getElementById("step-pill");
-      if (session.finished) stepPill.textContent = "結果 15/15";
-      else if (mode === "vocab") stepPill.textContent = `単語 ${Math.min(session.vocabDone, GOAL_VOCAB)}/${GOAL_VOCAB}`;
-      else if (mode === "grammar") stepPill.textContent = `語順 ${Math.min(session.grammarDone, GOAL_GRAMMAR)}/${GOAL_GRAMMAR}`;
+      if (session.finished) stepPill.textContent = "今回の進み具合 結果 15/15";
+      else if (mode === "vocab") stepPill.textContent = `今回の進み具合 単語 ${Math.min(session.vocabDone, GOAL_VOCAB)}/${GOAL_VOCAB}`;
+      else if (mode === "grammar") stepPill.textContent = `今回の進み具合 語順 ${Math.min(session.grammarDone, GOAL_GRAMMAR)}/${GOAL_GRAMMAR}`;
       else stepPill.textContent = "苦手復習";
 
       const pct = Math.round(((Math.min(1, sec / GOAL_SEC) + Math.min(1, (db.dailyVocab[k] || 0) / GOAL_VOCAB) + Math.min(1, (db.dailyGrammar[k] || 0) / GOAL_GRAMMAR)) / 3) * 100);
@@ -648,10 +657,9 @@
       bar.style.width = `${pct}%`;
 
       const isDone = db.autoDates.includes(k);
-      bar.classList.toggle("done", isDone);
       const status = document.getElementById("goal-status");
       status.textContent = isDone ? "達成" : "進行中";
-      status.style.color = isDone ? "#16A34A" : "var(--muted)";
+      status.style.color = isDone ? "var(--orange-dark)" : "var(--muted)";
 
       document.getElementById("streak-val").textContent = calcStreak();
       document.getElementById("streak-pill").classList.toggle("done", isDone);
@@ -676,24 +684,38 @@
       return a;
     }
 
-    function posGroup(pos) {
-      const s = String(pos || "");
-      if (s.includes("動") || s.includes("助")) return "verb";
-      if (s.includes("形")) return "adj";
-      if (s.includes("副")) return "adv";
-      if (s.includes("名")) return "noun";
+    function vocabCategory(item) {
+      const en = String(item.en || "").toLowerCase();
+      const ja = String(item.ja || "");
+      const pos = String(item.pos || "");
+
+      if (en === "a.m." || en === "p.m." || /午前|午後|朝|昼|夜|夕方|真夜中|毎日|昨日|明日|週末|週|月|年|季節|春|夏|秋|冬|曜日/.test(ja)) return "time";
+      if (/月曜日|火曜日|水曜日|木曜日|金曜日|土曜日|日曜日|1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月/.test(ja)) return "calendar";
+      if (/うらやましい|眠い|恥ずかしい|誇らしい|忙しい|疲れて|楽しい|うれしい|悲しい|親切|礼儀|賢い|勇敢|元気|優しい|意地悪/.test(ja)) return "feeling";
+      if (/傘|かばん|帽子|靴|服|シャツ|セーター|ズボン|制服|時計|財布|カギ|ペン|本|ノート|机/.test(ja)) return "item";
+      if (/犬|猫|鳥|魚|馬|クマ|トラ|ライオン|ウサギ|カメ|動物|虫/.test(ja)) return "animal";
+      if (/学校|図書館|公園|病院|駅|店|レストラン|家|部屋|国|町|市/.test(ja)) return "place";
+      if (/赤|青|黄|緑|黒|白|色/.test(ja)) return "color";
+      if (/1|2|3|4|5|6|7|8|9|10|百|千|番目/.test(ja) && pos.includes("形")) return "number";
+      if (pos.includes("動") || pos.includes("助")) return "verb";
+      if (pos.includes("形")) return "adj";
+      if (pos.includes("副")) return "adv";
+      if (pos.includes("名")) return "noun";
       return "other";
     }
 
     function pickDistractors(item, pool) {
-      const grp = posGroup(item.pos);
+      const cat = vocabCategory(item);
       const cand = pool.filter(v => v.id !== item.id && (reverseVocab ? v.en !== item.en : v.ja !== item.ja));
-      const same = shuffle(cand.filter(v => posGroup(v.pos) === grp));
-      const other = shuffle(cand.filter(v => posGroup(v.pos) !== grp));
-      const out = same.slice(0, 3);
-      for (const o of other) {
-        if (out.length >= 3) break;
-        out.push(o);
+      const sameCat = shuffle(cand.filter(v => vocabCategory(v) === cat));
+      const samePos = shuffle(cand.filter(v => vocabCategory(v) !== cat && String(v.pos) === String(item.pos)));
+      const rest = shuffle(cand.filter(v => vocabCategory(v) !== cat && String(v.pos) !== String(item.pos)));
+      const out = sameCat.slice(0, 3);
+      for (const list of [samePos, rest]) {
+        for (const o of list) {
+          if (out.length >= 3) break;
+          if (!out.some(x => x.id === o.id)) out.push(o);
+        }
       }
       return out;
     }
@@ -703,6 +725,7 @@
     }
 
     function startNewSession(targetMode = "vocab") {
+      clearAdvanceTimer();
       session = {
         finished: false,
         vocabDone: 0,
@@ -748,6 +771,7 @@
     }
 
     function advanceAfterAnswer() {
+      clearAdvanceTimer();
       if (mode === "vocab") {
         if (session.vocabDone >= GOAL_VOCAB) {
           mode = "grammar";
@@ -769,7 +793,16 @@
       pickQuestion();
     }
 
+    function scheduleAutoAdvance() {
+      clearAdvanceTimer();
+      if (mode === "weak") return;
+      advanceTimer = setTimeout(() => {
+        advanceAfterAnswer();
+      }, AUTO_ADVANCE_MS);
+    }
+
     function pickQuestion() {
+      clearAdvanceTimer();
       answered = false;
       if (mode === "vocab") {
         const pool = VOCAB.filter(v => inRange(v.p));
@@ -814,7 +847,7 @@
       const fallback = pool.length >= 4 ? pool : VOCAB;
       const opts = shuffle([item, ...pickDistractors(item, fallback)]);
       const prompt = reverseVocab ? item.ja : item.en;
-      const step = mode === "vocab" ? `単語 ${Math.min(session.vocabDone + 1, GOAL_VOCAB)}/${GOAL_VOCAB}` : "苦手復習";
+      const step = mode === "vocab" ? `今回の進み具合 単語 ${Math.min(session.vocabDone + 1, GOAL_VOCAB)}/${GOAL_VOCAB}` : "苦手復習";
 
       area.innerHTML = `
         <div class="q-head">
@@ -827,6 +860,7 @@
 
       const optsEl = document.getElementById("opts");
       const fb = document.getElementById("fb");
+      const buttons = [];
 
       opts.forEach(o => {
         const b = document.createElement("button");
@@ -836,18 +870,33 @@
         b.onclick = () => {
           if (answered) return;
           answered = true;
-          Array.from(optsEl.children).forEach(x => x.disabled = true);
+          buttons.forEach(x => { x.btn.disabled = true; });
           b.classList.add("selected");
           const ok = o.id === item.id;
           recordAnswer(item.id, "vocab", ok, { type: "単語", q: item.en, a: item.ja });
           b.classList.remove("selected");
-          b.classList.add(ok ? "ok" : "ng");
+
+          buttons.forEach(x => {
+            if (x.opt.id === item.id) x.btn.classList.add("ok");
+            else if (x.opt.id === o.id && !ok) x.btn.classList.add("ng");
+          });
+
           fb.className = `fb show ${ok ? "ok" : "ng"}`;
-          fb.textContent = ok ? `正解: ${item.en} = ${item.ja}` : `不正解: ${item.en} = ${item.ja}`;
-          const label = (mode === "vocab" && session.vocabDone >= GOAL_VOCAB) ? "語順5問へ" : "次へ";
-          actRow.innerHTML = `<button type="button" class="btn btn-check" id="next-btn">${label}</button>`;
-          document.getElementById("next-btn").onclick = advanceAfterAnswer;
+          fb.textContent = ok
+            ? `○ 正解：${item.en} ＝ ${item.ja}`
+            : `× 不正解：${item.en} ＝ ${item.ja}`;
+
+          if (mode === "weak") {
+            actRow.innerHTML = `<button type="button" class="btn btn-check" id="next-btn">次へ</button>`;
+            document.getElementById("next-btn").onclick = advanceAfterAnswer;
+          } else {
+            const label = (mode === "vocab" && session.vocabDone >= GOAL_VOCAB) ? "自動で語順へ（今すぐ進む）" : "次へ";
+            actRow.innerHTML = `<button type="button" class="btn btn-reset" id="next-btn">${label}</button>`;
+            document.getElementById("next-btn").onclick = advanceAfterAnswer;
+            scheduleAutoAdvance();
+          }
         };
+        buttons.push({ btn: b, opt: o });
         optsEl.appendChild(b);
       });
     }
@@ -867,7 +916,7 @@
 
     function renderGrammar(area, actRow, item) {
       resetGrammarChips(item);
-      const step = mode === "grammar" ? `語順 ${Math.min(session.grammarDone + 1, GOAL_GRAMMAR)}/${GOAL_GRAMMAR}` : "苦手復習";
+      const step = mode === "grammar" ? `今回の進み具合 語順 ${Math.min(session.grammarDone + 1, GOAL_GRAMMAR)}/${GOAL_GRAMMAR}` : "苦手復習";
 
       area.innerHTML = `
         <div class="q-head">
@@ -935,7 +984,7 @@
             if (answered) return;
             if (!selectedOrder.length) {
               fb.className = "fb show ng";
-              fb.textContent = "チップを選んでから判定してください。";
+              fb.textContent = "× チップを選んでから判定してください。";
               return;
             }
             answered = true;
@@ -947,13 +996,16 @@
             const ok = uSent === aSent;
             recordAnswer(item.id, "grammar", ok, { type: "語順", q: item.ja, a: aSent });
             fb.className = `fb show ${ok ? "ok" : "ng"}`;
-            fb.textContent = ok ? `正解: ${aSent}` : `不正解: ${aSent}（${item.hint}）`;
+            fb.textContent = ok
+              ? `○ 正解：${aSent}（${item.hint}）`
+              : `× 不正解：${aSent}（${item.hint}）`;
             drawActions();
+            if (mode !== "weak") scheduleAutoAdvance();
           };
         } else {
           actRow.className = "act-row single";
-          const label = (mode === "grammar" && session.grammarDone >= GOAL_GRAMMAR) ? "結果を見る" : "次へ";
-          actRow.innerHTML = `<button type="button" class="btn btn-check" id="next-btn">${label}</button>`;
+          const label = mode === "weak" ? "次へ" : ((session.grammarDone >= GOAL_GRAMMAR) ? "自動で結果へ（今すぐ見る）" : "次へ");
+          actRow.innerHTML = `<button type="button" class="btn btn-reset" id="next-btn">${label}</button>`;
           document.getElementById("next-btn").onclick = advanceAfterAnswer;
         }
       }
@@ -963,14 +1015,15 @@
     }
 
     function renderResult() {
+      clearAdvanceTimer();
       const area = document.getElementById("q-area");
       const actRow = document.getElementById("act-row");
       const total15 = GOAL_VOCAB + GOAL_GRAMMAR;
       const acc = Math.round((session.correct / total15) * 100);
 
       const mHtml = session.mistakes.length
-        ? session.mistakes.map(m => `<div class="mistake-item">[${m.type}] ${m.q} → ${m.a}</div>`).join("")
-        : `<div class="empty">間違いはありませんでした。</div>`;
+        ? session.mistakes.map(m => `<div class="mistake-item">× [${m.type}] ${m.q} → ${m.a}</div>`).join("")
+        : `<div class="empty">○ 間違いはありませんでした。</div>`;
 
       area.innerHTML = `
         <div class="res-grid">
@@ -1045,9 +1098,19 @@
       }
     }
 
+    function openModal(id) {
+      clearAdvanceTimer();
+      modalOpen = true;
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      modalOpen = Boolean(document.querySelector(".modal-bg.open"));
+    }
+
     setInterval(() => {
-      const modalOpen = document.querySelector(".modal-bg.open");
-      if (session.timerStarted && !session.finished && document.visibilityState === "visible" && !modalOpen) {
+      if (session.timerStarted && !session.finished && !modalOpen && document.visibilityState === "visible") {
         const k = dateKey();
         db.dailySec[k] = (db.dailySec[k] || 0) + 1;
         session.elapsedSec += 1;
@@ -1079,18 +1142,18 @@
     document.getElementById("cal-open-btn").onclick = () => {
       calDate = new Date();
       renderCalendar();
-      document.getElementById("cal-modal").classList.add("open");
+      openModal("cal-modal");
     };
-    document.getElementById("cal-close-btn").onclick = () => document.getElementById("cal-modal").classList.remove("open");
+    document.getElementById("cal-close-btn").onclick = () => closeModal("cal-modal");
     document.getElementById("prev-m").onclick = () => { calDate.setMonth(calDate.getMonth() - 1); renderCalendar(); };
     document.getElementById("next-m").onclick = () => { calDate.setMonth(calDate.getMonth() + 1); renderCalendar(); };
 
     const backupArea = document.getElementById("backup-area");
     document.getElementById("backup-open-btn").onclick = () => {
       backupArea.value = JSON.stringify(db);
-      document.getElementById("backup-modal").classList.add("open");
+      openModal("backup-modal");
     };
-    document.getElementById("backup-close-btn").onclick = () => document.getElementById("backup-modal").classList.remove("open");
+    document.getElementById("backup-close-btn").onclick = () => closeModal("backup-modal");
     document.getElementById("export-btn").onclick = () => {
       backupArea.value = JSON.stringify(db);
       backupArea.select();
@@ -1102,7 +1165,7 @@
           db = normalizeDb(parsed);
           saveData();
           if (!session.finished) pickQuestion();
-          document.getElementById("backup-modal").classList.remove("open");
+          closeModal("backup-modal");
         }
       } catch (e) {}
     };
