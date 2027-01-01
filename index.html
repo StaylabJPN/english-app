@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>中1英語 復習トレーニング</title>
+  <title>中1英語 復習トレーニング（開隆堂 全単元対応）</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -31,10 +31,10 @@
     }
     header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     h1 {
-      font-size: 1.5rem;
+      font-size: 1.4rem;
       margin: 0 0 6px;
     }
     .stats {
@@ -48,7 +48,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .tab-btn {
       padding: 10px 8px;
@@ -63,6 +63,24 @@
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
+    }
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .filter-bar select {
+      flex: 1;
+      min-width: 160px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.95rem;
     }
     .card {
       background: var(--card);
@@ -80,7 +98,7 @@
       margin-bottom: 10px;
     }
     .question-text {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
       margin: 8px 0 14px;
     }
@@ -203,80 +221,45 @@
       <button class="tab-btn" data-mode="weak">苦手復習</button>
     </nav>
 
+    <div class="filter-bar" id="filter-bar">
+      <label for="page-select">範囲:</label>
+      <select id="page-select">
+        <option value="all">すべての範囲</option>
+        <option value="1-40">p.1〜40（基本・be動詞・一般動詞）</option>
+        <option value="41-80">p.41〜80（複数形・疑問詞・三単現など）</option>
+        <option value="81-120">p.81〜120（進行形・過去形など）</option>
+        <option value="121-150">p.121〜144（応用・発展・まとめ）</option>
+      </select>
+    </div>
+
     <main class="card" id="app"></main>
   </div>
 
+  <script src="words.js"></script>
   <script>
-    const VOCAB_DATA = [
-      { id: "v1", category: "動詞", en: "study", ja: "勉強する" },
-      { id: "v2", category: "動詞", en: "practice", ja: "練習する" },
-      { id: "v3", category: "動詞", en: "enjoy", ja: "楽しむ" },
-      { id: "v4", category: "動詞", en: "visit", ja: "訪れる" },
-      { id: "v5", category: "動詞", en: "listen", ja: "聞く（耳を傾ける）" },
-      { id: "v6", category: "名詞", en: "library", ja: "図書館" },
-      { id: "v7", category: "名詞", en: "subject", ja: "教科" },
-      { id: "v8", category: "名詞", en: "favorite", ja: "お気に入りの" },
-      { id: "v9", category: "形容詞", en: "busy", ja: "忙しい" },
-      { id: "v10", category: "形容詞", en: "interesting", ja: "おもしろい・興味深い" },
-      { id: "v11", category: "曜日", en: "Wednesday", ja: "水曜日" },
-      { id: "v12", category: "月", en: "February", ja: "2月" }
-    ];
+    const vocabList = (typeof VOCAB_DATA !== "undefined" && Array.isArray(VOCAB_DATA)) ? VOCAB_DATA : [];
 
     const GRAMMAR_DATA = [
-      {
-        id: "g1",
-        unit: "be動詞",
-        ja: "私は毎日忙しいです。",
-        words: ["I", "am", "busy", "every day."],
-        hint: "主語が I のときのbe動詞は am を使います。"
-      },
-      {
-        id: "g2",
-        unit: "一般動詞・疑問文",
-        ja: "あなたはサッカーが好きですか？",
-        words: ["Do", "you", "like", "soccer?"],
-        hint: "一般動詞の疑問文は先頭に Do を置きます。"
-      },
-      {
-        id: "g3",
-        unit: "三単現のs",
-        ja: "ケンは毎日英語を勉強します。",
-        words: ["Ken", "studies", "English", "every day."],
-        hint: "主語が Ken（三人称単数）なので study を studies にします。"
-      },
-      {
-        id: "g4",
-        unit: "助動詞 can",
-        ja: "彼女は上手に泳ぐことができます。",
-        words: ["She", "can", "swim", "well."],
-        hint: "can の後ろは動詞の原形を置きます。"
-      },
-      {
-        id: "g5",
-        unit: "現在進行形",
-        ja: "私たちは今、公園で走っています。",
-        words: ["We", "are", "running", "in the park", "now."],
-        hint: "「〜しているところです」は be動詞 + 動詞のing形 です。"
-      },
-      {
-        id: "g6",
-        unit: "疑問詞",
-        ja: "あなたの好きな教科は何ですか？",
-        words: ["What", "is", "your", "favorite", "subject?"],
-        hint: "疑問詞 What を文の先頭に置き、be動詞の疑問文の形にします。"
-      },
-      {
-        id: "g7",
-        unit: "過去形",
-        ja: "私は昨日、京都を訪れました。",
-        words: ["I", "visited", "Kyoto", "yesterday."],
-        hint: "昨日のことなので、規則動詞 visit に ed をつけます。"
-      }
+      { id: "g1", p: 12, unit: "be動詞・基本", ja: "私は大阪出身です。", words: ["I", "am", "from", "Osaka."], hint: "be from 〜 で「〜出身である」。" },
+      { id: "g2", p: 23, unit: "be動詞・否定文", ja: "彼は私の友だちではありません。", words: ["He", "is", "not", "my", "friend."], hint: "be動詞の後ろに not を置きます。" },
+      { id: "g3", p: 30, unit: "一般動詞・否定文", ja: "私はテニスをしません。", words: ["I", "do", "not", "play", "tennis."], hint: "一般動詞の否定文は do not を置きます。" },
+      { id: "g4", p: 31, unit: "一般動詞・疑問文", ja: "あなたは毎日音楽を聞きますか？", words: ["Do", "you", "listen", "to music", "every day?"], hint: "一般動詞の疑問文は文頭に Do を置きます。" },
+      { id: "g5", p: 34, unit: "疑問詞・How many", ja: "あなたは本を何冊持っていますか？", words: ["How", "many", "books", "do", "you", "have?"], hint: "How many の後ろは複数形（books）。" },
+      { id: "g6", p: 52, unit: "疑問詞・Who", ja: "あの少年はだれですか？", words: ["Who", "is", "that", "boy?"], hint: "だれかをたずねるときは文頭に Who を置きます。" },
+      { id: "g7", p: 55, unit: "疑問詞・What", ja: "あなたの好きな教科は何ですか？", words: ["What", "is", "your", "favorite", "subject?"], hint: "What を文頭に置き、be動詞の疑問文の語順にします。" },
+      { id: "g8", p: 62, unit: "三単現のs", ja: "ケンは毎日英語を勉強します。", words: ["Ken", "studies", "English", "every day."], hint: "主語が三人称単数なので study を studies にします。" },
+      { id: "g9", p: 62, unit: "三単現のs・疑問文", ja: "彼女は放課後ピアノを弾きますか？", words: ["Does", "she", "play", "the piano", "after school?"], hint: "Does を使った疑問文では動詞を原形に戻します。" },
+      { id: "g10", p: 72, unit: "頻度・疑問詞Why", ja: "なぜあなたはいつも一生懸命勉強するのですか？", words: ["Why", "do", "you", "always", "study", "hard?"], hint: "always は一般動詞の前に置きます。" },
+      { id: "g11", p: 100, unit: "現在進行形", ja: "私たちは今、公園で走っています。", words: ["We", "are", "running", "in the park", "now."], hint: "be動詞 + 動詞のing形 で「〜しているところです」。" },
+      { id: "g12", p: 110, unit: "過去形・疑問文", ja: "あなたは昨夜何をしましたか？", words: ["What", "did", "you", "do", "last night?"], hint: "過去の疑問文は did を使い、動詞は原形（do）。" },
+      { id: "g13", p: 113, unit: "過去形・規則動詞", ja: "私は昨日、京都を訪れました。", words: ["I", "visited", "Kyoto", "yesterday."], hint: "過去の出来事なので規則動詞 visit に ed をつけます。" },
+      { id: "g14", p: 124, unit: "be動詞の過去形", ja: "彼らは昨日、図書館にいました。", words: ["They", "were", "in the library", "yesterday."], hint: "主語が They なので are の過去形 were を使います。" }
     ];
 
-    const STORAGE_KEY = "jh1_english_app_v1";
+    const STORAGE_KEY = "jh1_english_kairyudo_full_v1";
     let state = loadState();
     let currentMode = "vocab";
+    let currentRange = "all";
     let currentQuestion = null;
     let selectedChips = [];
     let poolChips = [];
@@ -299,6 +282,12 @@
       document.getElementById("stat-correct").textContent = state.correct;
       document.getElementById("stat-total").textContent = state.total;
       document.getElementById("stat-weak").textContent = state.weakIds.length;
+    }
+
+    function inRange(p) {
+      if (currentRange === "all") return true;
+      const [min, max] = currentRange.split("-").map(Number);
+      return p >= min && p <= max;
     }
 
     function speak(text) {
@@ -332,18 +321,23 @@
 
     function pickNextQuestion() {
       answered = false;
+      const filterBar = document.getElementById("filter-bar");
+      filterBar.style.display = currentMode === "weak" ? "none" : "flex";
+
       if (currentMode === "vocab") {
-        currentQuestion = { type: "vocab", data: VOCAB_DATA[Math.floor(Math.random() * VOCAB_DATA.length)] };
+        const pool = vocabList.filter(x => inRange(x.p));
+        currentQuestion = pool.length ? { type: "vocab", data: pool[Math.floor(Math.random() * pool.length)] } : null;
       } else if (currentMode === "grammar") {
-        currentQuestion = { type: "grammar", data: GRAMMAR_DATA[Math.floor(Math.random() * GRAMMAR_DATA.length)] };
+        const pool = GRAMMAR_DATA.filter(x => inRange(x.p));
+        currentQuestion = pool.length ? { type: "grammar", data: pool[Math.floor(Math.random() * pool.length)] } : null;
       } else {
         if (state.weakIds.length === 0) {
           currentQuestion = null;
         } else {
           const targetId = state.weakIds[Math.floor(Math.random() * state.weakIds.length)];
-          const v = VOCAB_DATA.find(x => x.id === targetId);
+          const v = vocabList.find(x => x.id === targetId);
           const g = GRAMMAR_DATA.find(x => x.id === targetId);
-          currentQuestion = v ? { type: "vocab", data: v } : { type: "grammar", data: g };
+          currentQuestion = v ? { type: "vocab", data: v } : (g ? { type: "grammar", data: g } : null);
         }
       }
       render();
@@ -351,11 +345,14 @@
 
     function render() {
       const app = document.getElementById("app");
-      if (!currentQuestion) {
-        app.innerHTML = `<div class="empty-msg">現在、苦手登録された問題はありません。<br>単語や語順・文法に挑戦してみましょう。</div>`;
+      if (currentMode === "vocab" && vocabList.length === 0) {
+        app.innerHTML = `<div class="empty-msg">words.js が読み込めませんでした。<br>index.html と同じ階層に words.js を配置してください。</div>`;
         return;
       }
-
+      if (!currentQuestion) {
+        app.innerHTML = `<div class="empty-msg">対象の問題がありません。<br>別の範囲を選ぶか、単語・語順の問題に挑戦してみましょう。</div>`;
+        return;
+      }
       if (currentQuestion.type === "vocab") {
         renderVocab(app, currentQuestion.data);
       } else {
@@ -364,11 +361,11 @@
     }
 
     function renderVocab(app, item) {
-      const distractors = shuffle(VOCAB_DATA.filter(v => v.id !== item.id)).slice(0, 3);
+      const distractors = shuffle(vocabList.filter(v => v.id !== item.id && v.ja !== item.ja)).slice(0, 3);
       const options = shuffle([item, ...distractors]);
 
       app.innerHTML = `
-        <span class="badge">単語 / ${item.category}</span>
+        <span class="badge">単語 / [${item.pos}] / 教科書 p.${item.p}</span>
         <div class="question-text">${item.en}</div>
         <button class="sub-btn" id="speak-btn">発音を聞く</button>
         <div class="options" id="options"></div>
@@ -412,7 +409,7 @@
       }
 
       app.innerHTML = `
-        <span class="badge">文法 / ${item.unit}</span>
+        <span class="badge">文法 / ${item.unit} / 目安 p.${item.p}</span>
         <div class="question-text">${item.ja}</div>
         <div class="answer-box" id="answer-box"></div>
         <div class="pool-box" id="pool-box"></div>
@@ -497,6 +494,11 @@
         currentMode = btn.dataset.mode;
         pickNextQuestion();
       });
+    });
+
+    document.getElementById("page-select").addEventListener("change", (e) => {
+      currentRange = e.target.value;
+      pickNextQuestion();
     });
 
     updateStats();
