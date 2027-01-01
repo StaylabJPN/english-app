@@ -12,6 +12,8 @@
       --muted: #64748b;
       --primary: #2563eb;
       --primary-d: #1d4ed8;
+      --over-time: #d97706;
+      --over-bg: #fef3c7;
       --ok-bg: #dcfce7;
       --ok-tx: #14532d;
       --ng-bg: #fee2e2;
@@ -59,7 +61,8 @@
       background: #f8fafc;
       color: var(--text);
       border-radius: 8px;
-      padding: 4px 8px;
+      padding: 6px 10px;
+      min-height: 34px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -84,6 +87,17 @@
       white-space: nowrap;
     }
     .goal-row strong { color: var(--text); }
+    .time-pill {
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #f1f5f9;
+    }
+    .time-pill.over {
+      background: var(--over-bg);
+      color: var(--over-time);
+      font-weight: 700;
+    }
+    .time-pill.over strong { color: var(--over-time); }
     .bar {
       height: 7px;
       background: #e2e8f0;
@@ -118,7 +132,8 @@
       background: #f8fafc;
       color: var(--text);
       border-radius: 9px;
-      padding: 7px 4px;
+      padding: 9px 4px;
+      min-height: 40px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -132,6 +147,7 @@
     select {
       flex: 1;
       min-width: 0;
+      min-height: 38px;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 8px;
@@ -145,15 +161,18 @@
       justify-content: center;
       gap: 8px;
       min-height: 0;
-      overflow: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .badge-line {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
       font-size: 11px;
       color: var(--muted);
     }
+    .badge-left { display: flex; align-items: center; gap: 6px; }
     .badge {
       background: #e2e8f0;
       color: #334155;
@@ -177,7 +196,8 @@
       background: #fff;
       color: var(--text);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 12px;
+      min-height: 46px;
       font-size: 15px;
       line-height: 1.25;
       cursor: pointer;
@@ -205,7 +225,8 @@
       background: var(--chip-bg);
       color: var(--chip-tx);
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 8px 11px;
+      min-height: 40px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -213,12 +234,12 @@
     }
     .chip.sel { background: #bfdbfe; border-color: #60a5fa; }
     .chip.punct {
-      min-width: 34px;
+      min-width: 38px;
       background: #fef3c7;
       border-color: #fcd34d;
       color: #78350f;
       font-size: 16px;
-      padding: 7px 8px;
+      padding: 8px 8px;
     }
     .chip.punct.sel {
       background: #fde68a;
@@ -226,7 +247,7 @@
     }
     .fb {
       border-radius: 9px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       font-size: 12px;
       line-height: 1.35;
       display: none;
@@ -241,7 +262,8 @@
       flex: 1;
       border: none;
       border-radius: 10px;
-      padding: 10px 8px;
+      padding: 11px 8px;
+      min-height: 44px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -264,6 +286,34 @@
       font-size: 14px;
       line-height: 1.6;
     }
+    .result-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .res-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .res-box span { display: block; font-size: 11px; color: var(--muted); }
+    .res-box strong { font-size: 16px; color: var(--text); }
+    .mistake-list {
+      display: grid;
+      gap: 6px;
+    }
+    .mistake-item {
+      background: #fff5f5;
+      border: 1px solid #fecaca;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .mistake-item .m-top { font-weight: 700; color: var(--ng-tx); }
+    .mistake-item .m-sub { color: var(--text); }
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -271,18 +321,19 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
       z-index: 30;
     }
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
       background: var(--card);
       border-radius: 14px;
       padding: 14px;
       display: grid;
       gap: 10px;
+      overflow: hidden;
     }
     .cal-head {
       display: flex;
@@ -293,15 +344,18 @@
     }
     .cal-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
       text-align: center;
-      font-size: 12px;
+      font-size: 11px;
+      width: 100%;
     }
-    .cal-dow { color: var(--muted); font-weight: 700; padding: 2px 0; }
+    .cal-dow { color: var(--muted); font-weight: 700; padding: 2px 0; min-width: 0; }
     .cal-day {
-      aspect-ratio: 1 / 1;
-      border-radius: 8px;
+      min-width: 0;
+      width: 100%;
+      height: 38px;
+      border-radius: 7px;
       border: 1px solid #e2e8f0;
       background: #fff;
       color: var(--text);
@@ -309,10 +363,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       padding: 0;
+      line-height: 1.1;
     }
     .cal-day.empty { border: none; background: transparent; cursor: default; }
     .cal-day.future { opacity: 0.35; cursor: not-allowed; }
@@ -322,7 +377,7 @@
     .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
     textarea {
       width: 100%;
-      height: 90px;
+      height: 96px;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px;
@@ -344,7 +399,7 @@
 
     <div class="goal-box">
       <div class="goal-row">
-        <span>時間 <strong id="time-txt">0:00/3:00</strong></span>
+        <span class="time-pill" id="time-pill">時間 <strong id="time-txt">0:00/3:00</strong></span>
         <span>単語 <strong id="vocab-txt">0/10</strong></span>
         <span>語順 <strong id="gram-txt">0/5</strong></span>
         <span id="goal-status">未達成</span>
@@ -419,6 +474,7 @@
     const GOAL_VOCAB = 10;
     const GOAL_GRAMMAR = 5;
     const STORAGE_KEY = "jh1_sunshine_3min_v2";
+    const LEGACY_KEYS = ["jh1_sunshine_3min_v1"];
     const VOCAB = (typeof VOCAB_DATA !== "undefined" && Array.isArray(VOCAB_DATA)) ? VOCAB_DATA : [];
 
     const GRAMMAR = [
@@ -445,26 +501,41 @@
       return `${y}-${m}-${day}`;
     }
 
-    function loadData() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (raw && typeof raw === "object") {
-          return Object.assign({
-            correct: 0,
-            total: 0,
-            weakStreak: {},
-            dailySec: {},
-            dailyVocab: {},
-            dailyGrammar: {},
-            autoDates: [],
-            manualDates: []
-          }, raw);
-        }
-      } catch (e) {}
-      return {
-        correct: 0, total: 0, weakStreak: {},
-        dailySec: {}, dailyVocab: {}, dailyGrammar: {}, autoDates: [], manualDates: []
+    function normalizeDb(raw) {
+      const base = {
+        correct: 0,
+        total: 0,
+        weakStreak: {},
+        dailySec: {},
+        dailyVocab: {},
+        dailyGrammar: {},
+        autoDates: [],
+        manualDates: []
       };
+      if (!raw || typeof raw !== "object") return base;
+      const merged = Object.assign(base, raw);
+      merged.autoDates = Array.isArray(merged.autoDates) ? [...new Set(merged.autoDates)] : [];
+      merged.manualDates = Array.isArray(merged.manualDates) ? [...new Set(merged.manualDates)] : [];
+      merged.weakStreak = (merged.weakStreak && typeof merged.weakStreak === "object") ? merged.weakStreak : {};
+      merged.dailySec = (merged.dailySec && typeof merged.dailySec === "object") ? merged.dailySec : {};
+      merged.dailyVocab = (merged.dailyVocab && typeof merged.dailyVocab === "object") ? merged.dailyVocab : {};
+      merged.dailyGrammar = (merged.dailyGrammar && typeof merged.dailyGrammar === "object") ? merged.dailyGrammar : {};
+      return merged;
+    }
+
+    function loadData() {
+      const keys = [STORAGE_KEY, ...LEGACY_KEYS];
+      for (const k of keys) {
+        try {
+          const str = localStorage.getItem(k);
+          if (!str) continue;
+          const parsed = JSON.parse(str);
+          if (parsed && typeof parsed === "object") {
+            return normalizeDb(parsed);
+          }
+        } catch (e) {}
+      }
+      return normalizeDb(null);
     }
 
     let db = loadData();
@@ -476,6 +547,18 @@
     let selectedChips = [];
     let poolChips = [];
     let calDate = new Date();
+
+    // 15問セッション管理（単語10→語順5→結果）
+    let session = {
+      active: true,
+      finished: false,
+      vocabDone: 0,
+      grammarDone: 0,
+      correct: 0,
+      elapsedSec: 0,
+      timerStarted: false,
+      mistakes: []
+    };
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -507,21 +590,26 @@
       return streak;
     }
 
+    function formatSec(sec) {
+      const mm = Math.floor(sec / 60);
+      const ss = String(sec % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
     function renderHud() {
       const k = dateKey();
       const sec = db.dailySec[k] || 0;
-      const vCnt = db.dailyVocab[k] || 0;
-      const gCnt = db.dailyGrammar[k] || 0;
-      const mm = Math.floor(sec / 60);
-      const ss = String(sec % 60).padStart(2, "0");
+      const vDisp = Math.min(GOAL_VOCAB, db.dailyVocab[k] || 0);
+      const gDisp = Math.min(GOAL_GRAMMAR, db.dailyGrammar[k] || 0);
 
-      document.getElementById("time-txt").textContent = `${mm}:${ss}/3:00`;
-      document.getElementById("vocab-txt").textContent = `${vCnt}/${GOAL_VOCAB}`;
-      document.getElementById("gram-txt").textContent = `${gCnt}/${GOAL_GRAMMAR}`;
+      document.getElementById("time-txt").textContent = `${formatSec(sec)}/3:00`;
+      document.getElementById("time-pill").classList.toggle("over", sec > GOAL_SEC);
+      document.getElementById("vocab-txt").textContent = `${vDisp}/${GOAL_VOCAB}`;
+      document.getElementById("gram-txt").textContent = `${gDisp}/${GOAL_GRAMMAR}`;
 
       const pSec = Math.min(1, sec / GOAL_SEC);
-      const pVoc = Math.min(1, vCnt / GOAL_VOCAB);
-      const pGra = Math.min(1, gCnt / GOAL_GRAMMAR);
+      const pVoc = Math.min(1, (db.dailyVocab[k] || 0) / GOAL_VOCAB);
+      const pGra = Math.min(1, (db.dailyGrammar[k] || 0) / GOAL_GRAMMAR);
       const pct = Math.round(((pSec + pVoc + pGra) / 3) * 100);
 
       const bar = document.getElementById("goal-bar");
@@ -555,16 +643,74 @@
       return a;
     }
 
-    function recordAnswer(id, type, ok) {
-      const k = dateKey();
-      db.total += 1;
-      if (type === "vocab") {
-        db.dailyVocab[k] = (db.dailyVocab[k] || 0) + 1;
-      } else {
-        db.dailyGrammar[k] = (db.dailyGrammar[k] || 0) + 1;
+    function posGroup(pos) {
+      const s = String(pos || "");
+      if (s.includes("動") || s.includes("助")) return "verb";
+      if (s.includes("形")) return "adj";
+      if (s.includes("副")) return "adv";
+      if (s.includes("名")) return "noun";
+      return "other";
+    }
+
+    function pickDistractors(item, pool) {
+      const baseGroup = posGroup(item.pos);
+      const sameTextFilter = (v) => v.id !== item.id && (reverseVocab ? v.en !== item.en : v.ja !== item.ja);
+      const candidates = pool.filter(sameTextFilter);
+
+      const sameGroup = shuffle(candidates.filter(v => posGroup(v.pos) === baseGroup));
+      const others = shuffle(candidates.filter(v => posGroup(v.pos) !== baseGroup));
+      const picked = sameGroup.slice(0, 3);
+      if (picked.length < 3) {
+        for (const o of others) {
+          if (picked.length >= 3) break;
+          picked.push(o);
+        }
       }
+      return picked;
+    }
+
+    function startNewSession(targetMode = "vocab") {
+      session = {
+        active: true,
+        finished: false,
+        vocabDone: 0,
+        grammarDone: 0,
+        correct: 0,
+        elapsedSec: 0,
+        timerStarted: false,
+        mistakes: []
+      };
+      mode = targetMode;
+      syncTabs();
+      pickQuestion();
+    }
+
+    function syncTabs() {
+      document.querySelectorAll(".tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+    }
+
+    function recordAnswer(id, type, ok, meta) {
+      const k = dateKey();
+      session.timerStarted = true;
+      db.total += 1;
+      if (ok) db.correct += 1;
+
+      const isWeakMode = mode === "weak";
+      if (!isWeakMode) {
+        if (type === "vocab") {
+          db.dailyVocab[k] = (db.dailyVocab[k] || 0) + 1;
+          session.vocabDone += 1;
+        } else {
+          db.dailyGrammar[k] = (db.dailyGrammar[k] || 0) + 1;
+          session.grammarDone += 1;
+        }
+        if (ok) session.correct += 1;
+        else session.mistakes.push(meta);
+      }
+
       if (ok) {
-        db.correct += 1;
         if (id in db.weakStreak) {
           db.weakStreak[id] += 1;
           if (db.weakStreak[id] >= 2) delete db.weakStreak[id];
@@ -572,8 +718,30 @@
       } else {
         db.weakStreak[id] = 0;
       }
+
       checkAutoGoal();
       saveData();
+    }
+
+    function advanceAfterAnswer() {
+      if (mode === "vocab") {
+        if (session.vocabDone >= GOAL_VOCAB) {
+          mode = "grammar";
+          syncTabs();
+        }
+        pickQuestion();
+        return;
+      }
+      if (mode === "grammar") {
+        if (session.grammarDone >= GOAL_GRAMMAR) {
+          session.finished = true;
+          renderResult();
+          return;
+        }
+        pickQuestion();
+        return;
+      }
+      pickQuestion();
     }
 
     function pickQuestion() {
@@ -619,14 +787,20 @@
     }
 
     function renderVocab(area, actRow, item) {
-      const pool = VOCAB.filter(v => v.id !== item.id && (reverseVocab ? v.en !== item.en : v.ja !== item.ja));
-      const opts = shuffle([item, ...shuffle(pool).slice(0, 3)]);
+      const pool = VOCAB.filter(v => inRange(v.p));
+      const fallbackPool = pool.length >= 4 ? pool : VOCAB;
+      const distractors = pickDistractors(item, fallbackPool);
+      const opts = shuffle([item, ...distractors]);
       const prompt = reverseVocab ? item.ja : item.en;
+      const stepLabel = mode === "vocab" ? ` ${Math.min(session.vocabDone + 1, GOAL_VOCAB)}/${GOAL_VOCAB}` : " 苦手";
 
       area.innerHTML = `
         <div class="badge-line">
-          <span class="badge">${reverseVocab ? "和→英" : "英→和"}</span>
-          <span>[${item.pos}] p.${item.p}</span>
+          <div class="badge-left">
+            <span class="badge">${reverseVocab ? "和→英" : "英→和"}</span>
+            <span>[${item.pos}] p.${item.p}</span>
+          </div>
+          <span>単語${stepLabel}</span>
         </div>
         <div class="q-text">${prompt}</div>
         <div class="opts" id="opts"></div>
@@ -644,15 +818,20 @@
           if (answered) return;
           answered = true;
           const ok = o.id === item.id;
-          recordAnswer(item.id, "vocab", ok);
+          recordAnswer(item.id, "vocab", ok, {
+            type: "単語",
+            q: `${item.en}`,
+            a: item.ja
+          });
           Array.from(optsEl.children).forEach(x => x.disabled = true);
           b.classList.add(ok ? "ok" : "ng");
           fb.className = `fb show ${ok ? "ok" : "ng"}`;
           fb.textContent = ok
             ? `正解: ${item.en} = ${item.ja}`
             : `不正解: ${item.en} = ${item.ja}（2回連続正解で苦手卒業）`;
-          actRow.innerHTML = `<button class="btn btn-p" id="next-btn">次へ</button>`;
-          document.getElementById("next-btn").onclick = pickQuestion;
+          const btnLabel = (mode === "vocab" && session.vocabDone >= GOAL_VOCAB) ? "語順5問へ" : "次へ";
+          actRow.innerHTML = `<button class="btn btn-p" id="next-btn">${btnLabel}</button>`;
+          document.getElementById("next-btn").onclick = advanceAfterAnswer;
         };
         optsEl.appendChild(b);
       });
@@ -673,11 +852,15 @@
 
     function renderGrammar(area, actRow, item) {
       resetGrammarState(item);
+      const stepLabel = mode === "grammar" ? ` ${Math.min(session.grammarDone + 1, GOAL_GRAMMAR)}/${GOAL_GRAMMAR}` : " 苦手";
 
       area.innerHTML = `
         <div class="badge-line">
-          <span class="badge">${item.unit}</span>
-          <span>p.${item.p}</span>
+          <div class="badge-left">
+            <span class="badge">${item.unit}</span>
+            <span>p.${item.p}</span>
+          </div>
+          <span>語順${stepLabel}</span>
         </div>
         <div class="q-text">${item.ja}</div>
         <div class="ans-box" id="ans-box"></div>
@@ -739,19 +922,65 @@
             const userSent = formatSentence(userWords, userPunct);
             const ansSent = formatSentence(item.words, item.punct);
             const ok = userSent === ansSent;
-            recordAnswer(item.id, "grammar", ok);
+            recordAnswer(item.id, "grammar", ok, {
+              type: "語順",
+              q: item.ja,
+              a: ansSent
+            });
             fb.className = `fb show ${ok ? "ok" : "ng"}`;
             fb.textContent = ok ? `正解: ${ansSent}` : `正解: ${ansSent}（${item.hint}）`;
             renderActions();
           };
         } else {
-          actRow.innerHTML = `<button class="btn btn-p" id="next-btn">次へ</button>`;
-          document.getElementById("next-btn").onclick = pickQuestion;
+          const btnLabel = (mode === "grammar" && session.grammarDone >= GOAL_GRAMMAR) ? "結果を見る" : "次へ";
+          actRow.innerHTML = `<button class="btn btn-p" id="next-btn">${btnLabel}</button>`;
+          document.getElementById("next-btn").onclick = advanceAfterAnswer;
         }
       }
 
       draw();
       renderActions();
+    }
+
+    function renderResult() {
+      const area = document.getElementById("q-area");
+      const actRow = document.getElementById("act-row");
+      const total15 = GOAL_VOCAB + GOAL_GRAMMAR;
+      const acc = Math.round((session.correct / total15) * 100);
+
+      const mistakesHtml = session.mistakes.length
+        ? session.mistakes.map(m => `
+            <div class="mistake-item">
+              <div class="m-top">[${m.type}] ${m.q}</div>
+              <div class="m-sub">正解: ${m.a}</div>
+            </div>
+          `).join("")
+        : `<div class="empty">全問正解です。間違いはありませんでした。</div>`;
+
+      area.innerHTML = `
+        <div class="badge-line">
+          <span class="badge">15問完了</span>
+          <span>結果レポート</span>
+        </div>
+        <div class="result-summary">
+          <div class="res-box"><span>正解数</span><strong>${session.correct}/15</strong></div>
+          <div class="res-box"><span>正答率</span><strong>${acc}%</strong></div>
+          <div class="res-box"><span>所要時間</span><strong>${formatSec(session.elapsedSec)}</strong></div>
+        </div>
+        <div class="mistake-list">${mistakesHtml}</div>
+      `;
+
+      actRow.innerHTML = `
+        <button class="btn btn-s" id="go-weak-btn">苦手復習へ</button>
+        <button class="btn btn-p" id="retry-15-btn">もう一度15問</button>
+      `;
+      document.getElementById("go-weak-btn").onclick = () => {
+        session.finished = false;
+        mode = "weak";
+        syncTabs();
+        pickQuestion();
+      };
+      document.getElementById("retry-15-btn").onclick = () => startNewSession("vocab");
     }
 
     function renderCalendar() {
@@ -806,11 +1035,18 @@
       }
     }
 
+    // 最初の解答後に開始、モーダル開閉中・非表示・結果画面中は停止
     setInterval(() => {
       const anyModalOpen = document.querySelector(".modal-bg.open");
-      if (document.visibilityState === "visible" && !anyModalOpen) {
+      if (
+        session.timerStarted &&
+        !session.finished &&
+        document.visibilityState === "visible" &&
+        !anyModalOpen
+      ) {
         const k = dateKey();
         db.dailySec[k] = (db.dailySec[k] || 0) + 1;
+        session.elapsedSec += 1;
         checkAutoGoal();
         saveData();
       }
@@ -818,22 +1054,22 @@
 
     document.querySelectorAll(".tab").forEach(btn => {
       btn.onclick = () => {
-        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+        session.finished = false;
         mode = btn.dataset.mode;
+        syncTabs();
         pickQuestion();
       };
     });
 
     document.getElementById("range-sel").onchange = (e) => {
       range = e.target.value;
-      pickQuestion();
+      if (!session.finished) pickQuestion();
     };
 
     document.getElementById("dir-btn").onclick = () => {
       reverseVocab = !reverseVocab;
       renderHud();
-      if (mode === "vocab") pickQuestion();
+      if (!session.finished && mode === "vocab") pickQuestion();
     };
 
     document.getElementById("cal-open-btn").onclick = () => {
@@ -859,9 +1095,9 @@
       try {
         const parsed = JSON.parse(backupArea.value);
         if (parsed && typeof parsed === "object") {
-          db = Object.assign(loadData(), parsed);
+          db = normalizeDb(parsed);
           saveData();
-          pickQuestion();
+          if (!session.finished) pickQuestion();
           document.getElementById("backup-modal").classList.remove("open");
         }
       } catch (e) {}
