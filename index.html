@@ -548,7 +548,6 @@
     let poolChips = [];
     let calDate = new Date();
 
-    // 15問セッション管理（単語10→語順5→結果）
     let session = {
       active: true,
       finished: false,
@@ -707,7 +706,7 @@
           session.grammarDone += 1;
         }
         if (ok) session.correct += 1;
-        else session.mistakes.push(meta);
+        else if (meta) session.mistakes.push(meta);
       }
 
       if (ok) {
@@ -753,15 +752,14 @@
         const pool = GRAMMAR.filter(g => inRange(g.p));
         currentQ = pool.length ? { type: "grammar", item: pool[Math.floor(Math.random() * pool.length)] } : null;
       } else {
-        const ids = Object.keys(db.weakStreak);
-        if (!ids.length) {
-          currentQ = null;
-        } else {
-          const id = ids[Math.floor(Math.random() * ids.length)];
+        const validEntries = [];
+        for (const id of Object.keys(db.weakStreak)) {
           const v = VOCAB.find(x => x.id === id);
+          if (v) { validEntries.push({ type: "vocab", item: v }); continue; }
           const g = GRAMMAR.find(x => x.id === id);
-          currentQ = v ? { type: "vocab", item: v } : (g ? { type: "grammar", item: g } : null);
+          if (g) { validEntries.push({ type: "grammar", item: g }); }
         }
+        currentQ = validEntries.length ? validEntries[Math.floor(Math.random() * validEntries.length)] : null;
       }
       renderQuestion();
     }
@@ -818,11 +816,7 @@
           if (answered) return;
           answered = true;
           const ok = o.id === item.id;
-          recordAnswer(item.id, "vocab", ok, {
-            type: "単語",
-            q: `${item.en}`,
-            a: item.ja
-          });
+          recordAnswer(item.id, "vocab", ok, { type: "単語", q: item.en, a: item.ja });
           Array.from(optsEl.children).forEach(x => x.disabled = true);
           b.classList.add(ok ? "ok" : "ng");
           fb.className = `fb show ${ok ? "ok" : "ng"}`;
@@ -877,6 +871,7 @@
         poolBox.innerHTML = "";
         selectedChips.forEach((c, idx) => {
           const btn = document.createElement("button");
+          btn.type = "button";
           btn.className = c.isPunct ? "chip punct sel" : "chip sel";
           btn.textContent = c.text;
           btn.onclick = () => {
@@ -889,6 +884,7 @@
         });
         poolChips.forEach((c, idx) => {
           const btn = document.createElement("button");
+          btn.type = "button";
           btn.className = c.isPunct ? "chip punct" : "chip";
           btn.textContent = c.text;
           btn.onclick = () => {
@@ -904,8 +900,8 @@
       function renderActions() {
         if (!answered) {
           actRow.innerHTML = `
-            <button class="btn btn-s" id="reset-btn">やり直し</button>
-            <button class="btn btn-p" id="check-btn">判定</button>
+            <button type="button" class="btn btn-s" id="reset-btn">やり直し</button>
+            <button type="button" class="btn btn-p" id="check-btn">判定</button>
           `;
           document.getElementById("reset-btn").onclick = () => {
             fb.className = "fb";
@@ -915,25 +911,26 @@
             renderActions();
           };
           document.getElementById("check-btn").onclick = () => {
-            if (!selectedChips.length) return;
+            if (answered) return;
+            if (!selectedChips.length) {
+              fb.className = "fb show ng";
+              fb.textContent = "単語チップを選んでから「判定」を押してください。";
+              return;
+            }
             answered = true;
             const userWords = selectedChips.filter(c => !c.isPunct).map(c => c.text);
             const userPunct = selectedChips.filter(c => c.isPunct).map(c => c.text).join("");
             const userSent = formatSentence(userWords, userPunct);
             const ansSent = formatSentence(item.words, item.punct);
             const ok = userSent === ansSent;
-            recordAnswer(item.id, "grammar", ok, {
-              type: "語順",
-              q: item.ja,
-              a: ansSent
-            });
+            recordAnswer(item.id, "grammar", ok, { type: "語順", q: item.ja, a: ansSent });
             fb.className = `fb show ${ok ? "ok" : "ng"}`;
             fb.textContent = ok ? `正解: ${ansSent}` : `正解: ${ansSent}（${item.hint}）`;
             renderActions();
           };
         } else {
           const btnLabel = (mode === "grammar" && session.grammarDone >= GOAL_GRAMMAR) ? "結果を見る" : "次へ";
-          actRow.innerHTML = `<button class="btn btn-p" id="next-btn">${btnLabel}</button>`;
+          actRow.innerHTML = `<button type="button" class="btn btn-p" id="next-btn">${btnLabel}</button>`;
           document.getElementById("next-btn").onclick = advanceAfterAnswer;
         }
       }
@@ -971,8 +968,8 @@
       `;
 
       actRow.innerHTML = `
-        <button class="btn btn-s" id="go-weak-btn">苦手復習へ</button>
-        <button class="btn btn-p" id="retry-15-btn">もう一度15問</button>
+        <button type="button" class="btn btn-s" id="go-weak-btn">苦手復習へ</button>
+        <button type="button" class="btn btn-p" id="retry-15-btn">もう一度15問</button>
       `;
       document.getElementById("go-weak-btn").onclick = () => {
         session.finished = false;
@@ -1014,6 +1011,7 @@
         const isFuture = k > todayK;
 
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "cal-day";
         if (k === todayK) btn.classList.add("today");
         if (isFuture) btn.classList.add("future");
@@ -1035,7 +1033,6 @@
       }
     }
 
-    // 最初の解答後に開始、モーダル開閉中・非表示・結果画面中は停止
     setInterval(() => {
       const anyModalOpen = document.querySelector(".modal-bg.open");
       if (
