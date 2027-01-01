@@ -2,301 +2,524 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>中1英語 復習トレーニング（開隆堂 全単元対応）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>中1英語 3分トレーニング（開隆堂）</title>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
       --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --ok: #16a34a;
-      --ng: #dc2626;
+      --primary-d: #1d4ed8;
+      --ok-bg: #dcfce7;
+      --ok-tx: #14532d;
+      --ng-bg: #fee2e2;
+      --ng-tx: #7f1d1d;
       --border: #cbd5e1;
+      --chip-bg: #e0e7ff;
+      --chip-tx: #1e3a8a;
     }
-    * { box-sizing: border-box; }
-    body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      touch-action: manipulation;
     }
-    .container {
-      max-width: 720px;
+    .shell {
+      height: 100dvh;
+      max-width: 560px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 8px;
     }
-    header {
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    h1 {
-      font-size: 1.4rem;
-      margin: 0 0 6px;
-    }
-    .stats {
+    .top-bar {
       display: flex;
-      justify-content: center;
-      gap: 16px;
-      font-size: 0.9rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .brand { font-weight: 700; white-space: nowrap; }
+    .top-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.done { background: var(--ok-bg); color: var(--ok-tx); border-color: #86efac; }
+    .goal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      display: grid;
+      gap: 5px;
+    }
+    .goal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
       color: var(--muted);
+    }
+    .goal-row strong { color: var(--text); }
+    .bar {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .bar-fill.ok { background: #16a34a; }
+    .main-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 8px;
+      min-height: 0;
+      overflow: hidden;
     }
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
     }
-    .tab-btn {
-      padding: 10px 8px;
+    .tab {
       border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
+      background: #f8fafc;
       color: var(--text);
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .filter-bar {
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .controls {
       display: flex;
+      gap: 6px;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-      flex-wrap: wrap;
     }
-    .filter-bar select {
+    select {
       flex: 1;
-      min-width: 160px;
-      padding: 8px 10px;
+      min-width: 0;
       border: 1px solid var(--border);
       border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 13px;
       background: #fff;
       color: var(--text);
-      font-size: 0.95rem;
     }
-    .card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    .q-area {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .badge-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
     }
     .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
       background: #e2e8f0;
       color: #334155;
-      font-size: 0.8rem;
-      margin-bottom: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
     }
-    .question-text {
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin: 8px 0 14px;
+    .q-text {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.3;
+      word-break: break-word;
     }
-    .sub-btn {
-      padding: 6px 12px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      margin-bottom: 14px;
-    }
-    .options {
+    .opts {
       display: grid;
-      gap: 10px;
+      gap: 7px;
     }
-    .opt-btn {
+    .opt {
       text-align: left;
-      padding: 12px 14px;
       border: 1px solid var(--border);
-      border-radius: 10px;
       background: #fff;
-      font-size: 1rem;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      line-height: 1.25;
       cursor: pointer;
     }
-    .opt-btn:hover:not(:disabled) {
-      background: #f1f5f9;
-    }
-    .opt-btn.correct {
-      background: #dcfce7;
-      border-color: var(--ok);
-      color: #14532d;
-    }
-    .opt-btn.wrong {
-      background: #fee2e2;
-      border-color: var(--ng);
-      color: #7f1d1d;
-    }
-    .answer-box {
-      min-height: 54px;
-      border: 2px dashed var(--border);
+    .opt.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: #16a34a; font-weight: 700; }
+    .opt.ng { background: var(--ng-bg); color: var(--ng-tx); border-color: #dc2626; }
+    .ans-box {
+      min-height: 52px;
+      border: 1.5px dashed var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 6px;
+      background: #f8fafc;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 14px;
-      background: #f8fafc;
+      gap: 6px;
+      align-content: flex-start;
     }
     .pool-box {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 6px;
     }
-    .word-chip {
-      padding: 8px 12px;
-      background: #e0e7ff;
-      color: #1e3a8a;
+    .chip {
       border: 1px solid #c7d2fe;
+      background: var(--chip-bg);
+      color: var(--chip-tx);
       border-radius: 8px;
-      font-weight: 600;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .word-chip.selected {
-      background: #dbeafe;
-      color: #1e40af;
-    }
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .btn-primary {
-      padding: 10px 18px;
-      border: none;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-secondary {
-      padding: 10px 16px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .feedback {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 0.95rem;
+    .chip.sel { background: #bfdbfe; border-color: #60a5fa; }
+    .fb {
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      line-height: 1.35;
       display: none;
     }
-    .feedback.ok { display: block; background: #dcfce7; color: #14532d; }
-    .feedback.ng { display: block; background: #fee2e2; color: #7f1d1d; }
-    .empty-msg { text-align: center; padding: 24px 0; color: var(--muted); }
+    .fb.show.ok { display: block; background: var(--ok-bg); color: var(--ok-tx); }
+    .fb.show.ng { display: block; background: var(--ng-bg); color: var(--ng-tx); }
+    .act-row {
+      display: flex;
+      gap: 7px;
+    }
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-p { background: var(--primary); color: #fff; }
+    .btn-p:active { background: var(--primary-d); }
+    .btn-s { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 30;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .cal-dow { color: var(--muted); font-weight: 700; padding: 2px 0; }
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .cal-day.empty { border: none; background: transparent; cursor: default; }
+    .cal-day.future { opacity: 0.35; cursor: not-allowed; }
+    .cal-day.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .cal-day.auto { background: #dcfce7; border-color: #22c55e; color: #14532d; }
+    .cal-day.manual { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; }
+    .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+    textarea {
+      width: 100%;
+      height: 90px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      font-family: monospace;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>中1英語 復習トレーニング</h1>
-      <div class="stats">
-        <span>正解数: <span id="stat-correct">0</span></span>
-        <span>解答数: <span id="stat-total">0</span></span>
-        <span>苦手問題: <span id="stat-weak">0</span></span>
+  <div class="shell">
+    <div class="top-bar">
+      <span class="brand">中1英語 3分</span>
+      <div class="top-meta">
+        <span>連続<strong id="streak-val">0</strong>日</span>
+        <span>苦手<strong id="weak-val">0</strong></span>
+        <button class="pill-btn" id="cal-open-btn">カレンダー</button>
       </div>
-    </header>
-
-    <nav class="tabs">
-      <button class="tab-btn active" data-mode="vocab">単語4択</button>
-      <button class="tab-btn" data-mode="grammar">語順・文法</button>
-      <button class="tab-btn" data-mode="weak">苦手復習</button>
-    </nav>
-
-    <div class="filter-bar" id="filter-bar">
-      <label for="page-select">範囲:</label>
-      <select id="page-select">
-        <option value="all">すべての範囲</option>
-        <option value="1-40">p.1〜40（基本・be動詞・一般動詞）</option>
-        <option value="41-80">p.41〜80（複数形・疑問詞・三単現など）</option>
-        <option value="81-120">p.81〜120（進行形・過去形など）</option>
-        <option value="121-150">p.121〜144（応用・発展・まとめ）</option>
-      </select>
     </div>
 
-    <main class="card" id="app"></main>
+    <div class="goal-box">
+      <div class="goal-row">
+        <span>時間: <strong id="time-txt">0:00 / 3:00</strong></span>
+        <span>問題: <strong id="cnt-txt">0 / 15問</strong></span>
+        <span id="goal-status">未達成</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="goal-bar"></div></div>
+    </div>
+
+    <main class="main-card">
+      <div class="tabs">
+        <button class="tab active" data-mode="vocab">単語</button>
+        <button class="tab" data-mode="grammar">語順</button>
+        <button class="tab" data-mode="weak">苦手</button>
+      </div>
+
+      <div class="controls">
+        <select id="range-sel">
+          <option value="all">全ページ</option>
+          <option value="1-40">p.1〜40</option>
+          <option value="41-80">p.41〜80</option>
+          <option value="81-120">p.81〜120</option>
+          <option value="121-150">p.121〜144</option>
+        </select>
+        <button class="pill-btn" id="dir-btn" title="単語の出題方向">英→和</button>
+      </div>
+
+      <div class="q-area" id="q-area"></div>
+
+      <div class="act-row" id="act-row"></div>
+    </main>
+
+    <div class="bottom-bar">
+      <span>正答率 <strong id="acc-txt">0%</strong>（2回連続正解で苦手卒業）</span>
+      <button class="pill-btn" id="backup-open-btn">保存/復元</button>
+    </div>
+  </div>
+
+  <!-- カレンダーモーダル -->
+  <div class="modal-bg" id="cal-modal">
+    <div class="modal">
+      <div class="cal-head">
+        <button class="pill-btn" id="prev-m">‹</button>
+        <span id="cal-title"></span>
+        <button class="pill-btn" id="next-m">›</button>
+      </div>
+      <div class="legend">
+        <span>■ 自動達成（3分＋目標問数）</span>
+        <span>■ 後追い（前日までタップ可）</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="act-row">
+        <button class="btn btn-s" id="cal-close-btn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- バックアップモーダル -->
+  <div class="modal-bg" id="backup-modal">
+    <div class="modal">
+      <div class="cal-head"><span>学習データの保存・復元</span></div>
+      <textarea id="backup-area" placeholder="JSONデータがここに表示されます"></textarea>
+      <div class="act-row">
+        <button class="btn btn-s" id="export-btn">書き出し</button>
+        <button class="btn btn-p" id="import-btn">読み込み</button>
+        <button class="btn btn-s" id="backup-close-btn">閉じる</button>
+      </div>
+    </div>
   </div>
 
   <script src="words.js"></script>
   <script>
-    const vocabList = (typeof VOCAB_DATA !== "undefined" && Array.isArray(VOCAB_DATA)) ? VOCAB_DATA : [];
+    const GOAL_SEC = 180;
+    const GOAL_CNT = 15;
+    const STORAGE_KEY = "jh1_sunshine_3min_v1";
+    const VOCAB = (typeof VOCAB_DATA !== "undefined" && Array.isArray(VOCAB_DATA)) ? VOCAB_DATA : [];
 
-    const GRAMMAR_DATA = [
-      { id: "g1", p: 12, unit: "be動詞・基本", ja: "私は大阪出身です。", words: ["I", "am", "from", "Osaka."], hint: "be from 〜 で「〜出身である」。" },
-      { id: "g2", p: 23, unit: "be動詞・否定文", ja: "彼は私の友だちではありません。", words: ["He", "is", "not", "my", "friend."], hint: "be動詞の後ろに not を置きます。" },
-      { id: "g3", p: 30, unit: "一般動詞・否定文", ja: "私はテニスをしません。", words: ["I", "do", "not", "play", "tennis."], hint: "一般動詞の否定文は do not を置きます。" },
-      { id: "g4", p: 31, unit: "一般動詞・疑問文", ja: "あなたは毎日音楽を聞きますか？", words: ["Do", "you", "listen", "to music", "every day?"], hint: "一般動詞の疑問文は文頭に Do を置きます。" },
-      { id: "g5", p: 34, unit: "疑問詞・How many", ja: "あなたは本を何冊持っていますか？", words: ["How", "many", "books", "do", "you", "have?"], hint: "How many の後ろは複数形（books）。" },
-      { id: "g6", p: 52, unit: "疑問詞・Who", ja: "あの少年はだれですか？", words: ["Who", "is", "that", "boy?"], hint: "だれかをたずねるときは文頭に Who を置きます。" },
-      { id: "g7", p: 55, unit: "疑問詞・What", ja: "あなたの好きな教科は何ですか？", words: ["What", "is", "your", "favorite", "subject?"], hint: "What を文頭に置き、be動詞の疑問文の語順にします。" },
-      { id: "g8", p: 62, unit: "三単現のs", ja: "ケンは毎日英語を勉強します。", words: ["Ken", "studies", "English", "every day."], hint: "主語が三人称単数なので study を studies にします。" },
-      { id: "g9", p: 62, unit: "三単現のs・疑問文", ja: "彼女は放課後ピアノを弾きますか？", words: ["Does", "she", "play", "the piano", "after school?"], hint: "Does を使った疑問文では動詞を原形に戻します。" },
-      { id: "g10", p: 72, unit: "頻度・疑問詞Why", ja: "なぜあなたはいつも一生懸命勉強するのですか？", words: ["Why", "do", "you", "always", "study", "hard?"], hint: "always は一般動詞の前に置きます。" },
-      { id: "g11", p: 100, unit: "現在進行形", ja: "私たちは今、公園で走っています。", words: ["We", "are", "running", "in the park", "now."], hint: "be動詞 + 動詞のing形 で「〜しているところです」。" },
-      { id: "g12", p: 110, unit: "過去形・疑問文", ja: "あなたは昨夜何をしましたか？", words: ["What", "did", "you", "do", "last night?"], hint: "過去の疑問文は did を使い、動詞は原形（do）。" },
-      { id: "g13", p: 113, unit: "過去形・規則動詞", ja: "私は昨日、京都を訪れました。", words: ["I", "visited", "Kyoto", "yesterday."], hint: "過去の出来事なので規則動詞 visit に ed をつけます。" },
-      { id: "g14", p: 124, unit: "be動詞の過去形", ja: "彼らは昨日、図書館にいました。", words: ["They", "were", "in the library", "yesterday."], hint: "主語が They なので are の過去形 were を使います。" }
+    const GRAMMAR = [
+      { id: "g1", p: 12, unit: "be動詞", ja: "私は大阪出身です。", words: ["I", "am", "from", "Osaka."], hint: "be from 〜 で「〜出身」。" },
+      { id: "g2", p: 23, unit: "be動詞・否定", ja: "彼は私の友だちではありません。", words: ["He", "is", "not", "my", "friend."], hint: "be動詞の後ろに not。" },
+      { id: "g3", p: 30, unit: "一般動詞・否定", ja: "私はテニスをしません。", words: ["I", "do", "not", "play", "tennis."], hint: "一般動詞の否定は do not。" },
+      { id: "g4", p: 31, unit: "一般動詞・疑問", ja: "あなたは毎日音楽を聞きますか？", words: ["Do", "you", "listen", "to music", "every day?"], hint: "文頭に Do を置く。" },
+      { id: "g5", p: 34, unit: "How many", ja: "あなたは本を何冊持っていますか？", words: ["How", "many", "books", "do", "you", "have?"], hint: "How many の後ろは複数形。" },
+      { id: "g6", p: 52, unit: "Who", ja: "あの少年はだれですか？", words: ["Who", "is", "that", "boy?"], hint: "人をたずねる疑問詞は Who。" },
+      { id: "g7", p: 55, unit: "What", ja: "あなたの好きな教科は何ですか？", words: ["What", "is", "your", "favorite", "subject?"], hint: "What + be動詞の疑問文。" },
+      { id: "g8", p: 62, unit: "三単現", ja: "ケンは毎日英語を勉強します。", words: ["Ken", "studies", "English", "every day."], hint: "study → studies。" },
+      { id: "g9", p: 62, unit: "Does", ja: "彼女は放課後ピアノを弾きますか？", words: ["Does", "she", "play", "the piano", "after school?"], hint: "Does の後ろは原形 play。" },
+      { id: "g10", p: 72, unit: "Why・頻度", ja: "なぜあなたはいつも一生懸命勉強するのですか？", words: ["Why", "do", "you", "always", "study", "hard?"], hint: "always は一般動詞の前。" },
+      { id: "g11", p: 100, unit: "現在進行形", ja: "私たちは今、公園で走っています。", words: ["We", "are", "running", "in the park", "now."], hint: "be動詞 + ing形。" },
+      { id: "g12", p: 110, unit: "過去・疑問", ja: "あなたは昨夜何をしましたか？", words: ["What", "did", "you", "do", "last night?"], hint: "did の後ろは原形 do。" },
+      { id: "g13", p: 113, unit: "過去・規則", ja: "私は昨日、京都を訪れました。", words: ["I", "visited", "Kyoto", "yesterday."], hint: "visit + ed。" },
+      { id: "g14", p: 124, unit: "be過去", ja: "彼らは昨日、図書館にいました。", words: ["They", "were", "in the library", "yesterday."], hint: "They の過去は were。" }
     ];
 
-    const STORAGE_KEY = "jh1_english_kairyudo_full_v1";
-    let state = loadState();
-    let currentMode = "vocab";
-    let currentRange = "all";
-    let currentQuestion = null;
+    function dateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadData() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (raw && typeof raw === "object") {
+          return Object.assign({
+            correct: 0,
+            total: 0,
+            weakStreak: {}, // id -> 連続正解数（苦手対象のみ保持）
+            dailySec: {},
+            dailyCnt: {},
+            autoDates: [],
+            manualDates: []
+          }, raw);
+        }
+      } catch (e) {}
+      return {
+        correct: 0, total: 0, weakStreak: {},
+        dailySec: {}, dailyCnt: {}, autoDates: [], manualDates: []
+      };
+    }
+
+    let db = loadData();
+    let mode = "vocab";
+    let range = "all";
+    let reverseVocab = false;
+    let currentQ = null;
+    let answered = false;
     let selectedChips = [];
     let poolChips = [];
-    let answered = false;
+    let calDate = new Date();
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return { correct: 0, total: 0, weakIds: [] };
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      renderHud();
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateStats();
+    function checkAutoGoal() {
+      const k = dateKey();
+      const sec = db.dailySec[k] || 0;
+      const cnt = db.dailyCnt[k] || 0;
+      if (sec >= GOAL_SEC && cnt >= GOAL_CNT && !db.autoDates.includes(k)) {
+        db.autoDates.push(k);
+        saveData();
+      }
     }
 
-    function updateStats() {
-      document.getElementById("stat-correct").textContent = state.correct;
-      document.getElementById("stat-total").textContent = state.total;
-      document.getElementById("stat-weak").textContent = state.weakIds.length;
+    function calcStreak() {
+      const doneSet = new Set([...db.autoDates, ...db.manualDates]);
+      let streak = 0;
+      const cur = new Date();
+      if (!doneSet.has(dateKey(cur))) {
+        cur.setDate(cur.getDate() - 1);
+      }
+      while (doneSet.has(dateKey(cur))) {
+        streak += 1;
+        cur.setDate(cur.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function renderHud() {
+      const k = dateKey();
+      const sec = db.dailySec[k] || 0;
+      const cnt = db.dailyCnt[k] || 0;
+      const mm = Math.floor(sec / 60);
+      const ss = String(sec % 60).padStart(2, "0");
+      document.getElementById("time-txt").textContent = `${mm}:${ss} / 3:00`;
+      document.getElementById("cnt-txt").textContent = `${cnt} / ${GOAL_CNT}問`;
+
+      const pSec = Math.min(1, sec / GOAL_SEC);
+      const pCnt = Math.min(1, cnt / GOAL_CNT);
+      const pct = Math.round(((pSec + pCnt) / 2) * 100);
+      const bar = document.getElementById("goal-bar");
+      bar.style.width = `${pct}%`;
+
+      const isDone = db.autoDates.includes(k);
+      bar.classList.toggle("ok", isDone);
+      const status = document.getElementById("goal-status");
+      status.textContent = isDone ? "達成!" : "進行中";
+      status.style.color = isDone ? "#16a34a" : "var(--muted)";
+
+      document.getElementById("streak-val").textContent = calcStreak();
+      document.getElementById("weak-val").textContent = Object.keys(db.weakStreak).length;
+      document.getElementById("acc-txt").textContent = db.total ? `${Math.round((db.correct / db.total) * 100)}%` : "0%";
+      document.getElementById("cal-open-btn").classList.toggle("done", isDone);
+      document.getElementById("dir-btn").textContent = reverseVocab ? "和→英" : "英→和";
     }
 
     function inRange(p) {
-      if (currentRange === "all") return true;
-      const [min, max] = currentRange.split("-").map(Number);
-      return p >= min && p <= max;
-    }
-
-    function speak(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const uttr = new SpeechSynthesisUtterance(text);
-      uttr.lang = "en-US";
-      uttr.rate = 0.9;
-      window.speechSynthesis.speak(uttr);
+      if (range === "all") return true;
+      const [a, b] = range.split("-").map(Number);
+      return p >= a && p <= b;
     }
 
     function shuffle(arr) {
@@ -308,201 +531,310 @@
       return a;
     }
 
-    function recordResult(id, isCorrect) {
-      state.total += 1;
-      if (isCorrect) {
-        state.correct += 1;
-        state.weakIds = state.weakIds.filter(x => x !== id);
+    function recordAnswer(id, ok) {
+      const k = dateKey();
+      db.total += 1;
+      db.dailyCnt[k] = (db.dailyCnt[k] || 0) + 1;
+      if (ok) {
+        db.correct += 1;
+        if (id in db.weakStreak) {
+          db.weakStreak[id] += 1;
+          if (db.weakStreak[id] >= 2) delete db.weakStreak[id];
+        }
       } else {
-        if (!state.weakIds.includes(id)) state.weakIds.push(id);
+        db.weakStreak[id] = 0;
       }
-      saveState();
+      checkAutoGoal();
+      saveData();
     }
 
-    function pickNextQuestion() {
+    function pickQuestion() {
       answered = false;
-      const filterBar = document.getElementById("filter-bar");
-      filterBar.style.display = currentMode === "weak" ? "none" : "flex";
-
-      if (currentMode === "vocab") {
-        const pool = vocabList.filter(x => inRange(x.p));
-        currentQuestion = pool.length ? { type: "vocab", data: pool[Math.floor(Math.random() * pool.length)] } : null;
-      } else if (currentMode === "grammar") {
-        const pool = GRAMMAR_DATA.filter(x => inRange(x.p));
-        currentQuestion = pool.length ? { type: "grammar", data: pool[Math.floor(Math.random() * pool.length)] } : null;
+      if (mode === "vocab") {
+        const pool = VOCAB.filter(v => inRange(v.p));
+        currentQ = pool.length ? { type: "vocab", item: pool[Math.floor(Math.random() * pool.length)] } : null;
+      } else if (mode === "grammar") {
+        const pool = GRAMMAR.filter(g => inRange(g.p));
+        currentQ = pool.length ? { type: "grammar", item: pool[Math.floor(Math.random() * pool.length)] } : null;
       } else {
-        if (state.weakIds.length === 0) {
-          currentQuestion = null;
+        const ids = Object.keys(db.weakStreak);
+        if (!ids.length) {
+          currentQ = null;
         } else {
-          const targetId = state.weakIds[Math.floor(Math.random() * state.weakIds.length)];
-          const v = vocabList.find(x => x.id === targetId);
-          const g = GRAMMAR_DATA.find(x => x.id === targetId);
-          currentQuestion = v ? { type: "vocab", data: v } : (g ? { type: "grammar", data: g } : null);
+          const id = ids[Math.floor(Math.random() * ids.length)];
+          const v = VOCAB.find(x => x.id === id);
+          const g = GRAMMAR.find(x => x.id === id);
+          currentQ = v ? { type: "vocab", item: v } : (g ? { type: "grammar", item: g } : null);
         }
       }
-      render();
+      renderQuestion();
     }
 
-    function render() {
-      const app = document.getElementById("app");
-      if (currentMode === "vocab" && vocabList.length === 0) {
-        app.innerHTML = `<div class="empty-msg">words.js が読み込めませんでした。<br>index.html と同じ階層に words.js を配置してください。</div>`;
+    function renderQuestion() {
+      const area = document.getElementById("q-area");
+      const actRow = document.getElementById("act-row");
+      actRow.innerHTML = "";
+
+      if (mode === "vocab" && !VOCAB.length) {
+        area.innerHTML = `<div class="empty">words.js が見つかりません。<br>index.html と同じ場所に配置してください。</div>`;
         return;
       }
-      if (!currentQuestion) {
-        app.innerHTML = `<div class="empty-msg">対象の問題がありません。<br>別の範囲を選ぶか、単語・語順の問題に挑戦してみましょう。</div>`;
+      if (!currentQ) {
+        area.innerHTML = `<div class="empty">対象の問題がありません。<br>範囲を変えるか、苦手卒業おめでとうございます。</div>`;
         return;
       }
-      if (currentQuestion.type === "vocab") {
-        renderVocab(app, currentQuestion.data);
+      if (currentQ.type === "vocab") {
+        renderVocab(area, actRow, currentQ.item);
       } else {
-        renderGrammar(app, currentQuestion.data);
+        renderGrammar(area, actRow, currentQ.item);
       }
     }
 
-    function renderVocab(app, item) {
-      const distractors = shuffle(vocabList.filter(v => v.id !== item.id && v.ja !== item.ja)).slice(0, 3);
-      const options = shuffle([item, ...distractors]);
+    function renderVocab(area, actRow, item) {
+      const pool = VOCAB.filter(v => v.id !== item.id && (reverseVocab ? v.en !== item.en : v.ja !== item.ja));
+      const opts = shuffle([item, ...shuffle(pool).slice(0, 3)]);
+      const prompt = reverseVocab ? item.ja : item.en;
 
-      app.innerHTML = `
-        <span class="badge">単語 / [${item.pos}] / 教科書 p.${item.p}</span>
-        <div class="question-text">${item.en}</div>
-        <button class="sub-btn" id="speak-btn">発音を聞く</button>
-        <div class="options" id="options"></div>
-        <div class="feedback" id="feedback"></div>
-        <div class="actions" style="margin-top: 16px;">
-          <button class="btn-primary" id="next-btn" style="display:none;">次の問題へ</button>
+      area.innerHTML = `
+        <div class="badge-line">
+          <span class="badge">${reverseVocab ? "和→英" : "英→和"}</span>
+          <span>[${item.pos}] p.${item.p}</span>
         </div>
+        <div class="q-text">${prompt}</div>
+        <div class="opts" id="opts"></div>
+        <div class="fb" id="fb"></div>
       `;
 
-      document.getElementById("speak-btn").onclick = () => speak(item.en);
-      const optBox = document.getElementById("options");
-      const fb = document.getElementById("feedback");
-      const nextBtn = document.getElementById("next-btn");
-      nextBtn.onclick = pickNextQuestion;
+      const optsEl = document.getElementById("opts");
+      const fb = document.getElementById("fb");
 
-      options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.className = "opt-btn";
-        btn.textContent = opt.ja;
-        btn.onclick = () => {
+      opts.forEach(o => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = reverseVocab ? o.en : o.ja;
+        b.onclick = () => {
           if (answered) return;
           answered = true;
-          const isOk = opt.id === item.id;
-          recordResult(item.id, isOk);
-          Array.from(optBox.children).forEach(b => b.disabled = true);
-          btn.classList.add(isOk ? "correct" : "wrong");
-          fb.className = `feedback ${isOk ? "ok" : "ng"}`;
-          fb.textContent = isOk
-            ? `正解です。「${item.en}」＝「${item.ja}」`
-            : `不正解です。正解は「${item.ja}」です。（苦手復習に追加しました）`;
-          nextBtn.style.display = "inline-block";
+          const ok = o.id === item.id;
+          recordAnswer(item.id, ok);
+          Array.from(optsEl.children).forEach(x => x.disabled = true);
+          b.classList.add(ok ? "ok" : "ng");
+          fb.className = `fb show ${ok ? "ok" : "ng"}`;
+          fb.textContent = ok
+            ? `正解: ${item.en} = ${item.ja}`
+            : `不正解: ${item.en} = ${item.ja}（2回連続正解で苦手卒業）`;
+          actRow.innerHTML = `<button class="btn btn-p" id="next-btn">次へ</button>`;
+          document.getElementById("next-btn").onclick = pickQuestion;
         };
-        optBox.appendChild(btn);
+        optsEl.appendChild(b);
       });
     }
 
-    function renderGrammar(app, item) {
-      if (!answered) {
-        selectedChips = [];
-        poolChips = shuffle(item.words.map((w, i) => ({ id: i, text: w })));
-      }
+    function resetGrammarState(item) {
+      answered = false;
+      selectedChips = [];
+      poolChips = shuffle(item.words.map((w, i) => ({ id: i, text: w })));
+    }
 
-      app.innerHTML = `
-        <span class="badge">文法 / ${item.unit} / 目安 p.${item.p}</span>
-        <div class="question-text">${item.ja}</div>
-        <div class="answer-box" id="answer-box"></div>
-        <div class="pool-box" id="pool-box"></div>
-        <div class="actions">
-          <button class="btn-primary" id="check-btn">判定する</button>
-          <button class="btn-secondary" id="reset-btn">やり直す</button>
-          <button class="btn-secondary" id="speak-sent-btn">正解を聞く</button>
-          <button class="btn-primary" id="next-btn" style="display:none;">次の問題へ</button>
+    function renderGrammar(area, actRow, item) {
+      resetGrammarState(item);
+
+      area.innerHTML = `
+        <div class="badge-line">
+          <span class="badge">${item.unit}</span>
+          <span>p.${item.p}</span>
         </div>
-        <div class="feedback" id="feedback"></div>
+        <div class="q-text">${item.ja}</div>
+        <div class="ans-box" id="ans-box"></div>
+        <div class="pool-box" id="pool-box"></div>
+        <div class="fb" id="fb"></div>
       `;
 
-      const answerBox = document.getElementById("answer-box");
+      const ansBox = document.getElementById("ans-box");
       const poolBox = document.getElementById("pool-box");
-      const fb = document.getElementById("feedback");
-      const checkBtn = document.getElementById("check-btn");
-      const nextBtn = document.getElementById("next-btn");
+      const fb = document.getElementById("fb");
 
-      function drawChips() {
-        answerBox.innerHTML = "";
+      function draw() {
+        ansBox.innerHTML = "";
         poolBox.innerHTML = "";
-        selectedChips.forEach((chip, idx) => {
+        selectedChips.forEach((c, idx) => {
           const btn = document.createElement("button");
-          btn.className = "word-chip selected";
-          btn.textContent = chip.text;
+          btn.className = "chip sel";
+          btn.textContent = c.text;
           btn.onclick = () => {
             if (answered) return;
             selectedChips.splice(idx, 1);
-            poolChips.push(chip);
-            drawChips();
+            poolChips.push(c);
+            draw();
           };
-          answerBox.appendChild(btn);
+          ansBox.appendChild(btn);
         });
-        poolChips.forEach((chip, idx) => {
+        poolChips.forEach((c, idx) => {
           const btn = document.createElement("button");
-          btn.className = "word-chip";
-          btn.textContent = chip.text;
+          btn.className = "chip";
+          btn.textContent = c.text;
           btn.onclick = () => {
             if (answered) return;
             poolChips.splice(idx, 1);
-            selectedChips.push(chip);
-            drawChips();
+            selectedChips.push(c);
+            draw();
           };
           poolBox.appendChild(btn);
         });
       }
 
-      drawChips();
+      function renderActions() {
+        if (!answered) {
+          actRow.innerHTML = `
+            <button class="btn btn-s" id="reset-btn">やり直し</button>
+            <button class="btn btn-p" id="check-btn">判定</button>
+          `;
+          document.getElementById("reset-btn").onclick = () => {
+            fb.className = "fb";
+            fb.textContent = "";
+            resetGrammarState(item);
+            draw();
+            renderActions();
+          };
+          document.getElementById("check-btn").onclick = () => {
+            if (!selectedChips.length) return;
+            answered = true;
+            const userAns = selectedChips.map(c => c.text).join(" ");
+            const ans = item.words.join(" ");
+            const ok = userAns === ans;
+            recordAnswer(item.id, ok);
+            fb.className = `fb show ${ok ? "ok" : "ng"}`;
+            fb.textContent = ok ? `正解: ${ans}` : `正解: ${ans}（${item.hint}）`;
+            renderActions();
+          };
+        } else {
+          actRow.innerHTML = `<button class="btn btn-p" id="next-btn">次へ</button>`;
+          document.getElementById("next-btn").onclick = pickQuestion;
+        }
+      }
 
-      document.getElementById("reset-btn").onclick = () => {
-        if (answered) return;
-        poolChips = shuffle(item.words.map((w, i) => ({ id: i, text: w })));
-        selectedChips = [];
-        drawChips();
-      };
-
-      document.getElementById("speak-sent-btn").onclick = () => speak(item.words.join(" "));
-
-      checkBtn.onclick = () => {
-        if (answered) return;
-        const userAns = selectedChips.map(c => c.text).join(" ");
-        const correctAns = item.words.join(" ");
-        if (!userAns) return;
-        answered = true;
-        const isOk = userAns === correctAns;
-        recordResult(item.id, isOk);
-        fb.className = `feedback ${isOk ? "ok" : "ng"}`;
-        fb.textContent = isOk
-          ? `正解です。${correctAns}（${item.hint}）`
-          : `不正解です。正解は「${correctAns}」です。ポイント：${item.hint}`;
-        checkBtn.style.display = "none";
-        nextBtn.style.display = "inline-block";
-      };
-
-      nextBtn.onclick = pickNextQuestion;
+      draw();
+      renderActions();
     }
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentMode = btn.dataset.mode;
-        pickNextQuestion();
+    // カレンダー描画（前日まで後追いチェック可）
+    function renderCalendar() {
+      const y = calDate.getFullYear();
+      const m = calDate.getMonth();
+      document.getElementById("cal-title").textContent = `${y}年${m + 1}月`;
+      const grid = document.getElementById("cal-grid");
+      grid.innerHTML = "";
+
+      ["日", "月", "火", "水", "木", "金", "土"].forEach(d => {
+        const el = document.createElement("div");
+        el.className = "cal-dow";
+        el.textContent = d;
+        grid.appendChild(el);
       });
+
+      const firstDow = new Date(y, m, 1).getDay();
+      const lastDay = new Date(y, m + 1, 0).getDate();
+      const todayK = dateKey();
+
+      for (let i = 0; i < firstDow; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-day empty";
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= lastDay; day++) {
+        const k = `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const isAuto = db.autoDates.includes(k);
+        const isManual = db.manualDates.includes(k);
+        const isFuture = k > todayK;
+
+        const btn = document.createElement("button");
+        btn.className = "cal-day";
+        if (k === todayK) btn.classList.add("today");
+        if (isFuture) btn.classList.add("future");
+        if (isAuto) btn.classList.add("auto");
+        else if (isManual) btn.classList.add("manual");
+
+        btn.innerHTML = `<span>${day}</span><span>${isAuto ? "✓" : (isManual ? "済" : "")}</span>`;
+        btn.onclick = () => {
+          if (k >= todayK) return; // 当日・未来日は手動不可
+          if (isAuto) return;
+          if (db.manualDates.includes(k)) {
+            db.manualDates = db.manualDates.filter(x => x !== k);
+          } else {
+            db.manualDates.push(k);
+          }
+          saveData();
+          renderCalendar();
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    // 実稼働タイマー（画面表示中＆モーダル閉鎖中のみ）
+    setInterval(() => {
+      const anyModalOpen = document.querySelector(".modal-bg.open");
+      if (document.visibilityState === "visible" && !anyModalOpen) {
+        const k = dateKey();
+        db.dailySec[k] = (db.dailySec[k] || 0) + 1;
+        checkAutoGoal();
+        saveData();
+      }
+    }, 1000);
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        pickQuestion();
+      };
     });
 
-    document.getElementById("page-select").addEventListener("change", (e) => {
-      currentRange = e.target.value;
-      pickNextQuestion();
-    });
+    document.getElementById("range-sel").onchange = (e) => {
+      range = e.target.value;
+      pickQuestion();
+    };
 
-    updateStats();
-    pickNextQuestion();
+    document.getElementById("dir-btn").onclick = () => {
+      reverseVocab = !reverseVocab;
+      renderHud();
+      if (mode === "vocab") pickQuestion();
+    };
+
+    document.getElementById("cal-open-btn").onclick = () => {
+      calDate = new Date();
+      renderCalendar();
+      document.getElementById("cal-modal").classList.add("open");
+    };
+    document.getElementById("cal-close-btn").onclick = () => document.getElementById("cal-modal").classList.remove("open");
+    document.getElementById("prev-m").onclick = () => { calDate.setMonth(calDate.getMonth() - 1); renderCalendar(); };
+    document.getElementById("next-m").onclick = () => { calDate.setMonth(calDate.getMonth() + 1); renderCalendar(); };
+
+    const backupArea = document.getElementById("backup-area");
+    document.getElementById("backup-open-btn").onclick = () => {
+      backupArea.value = JSON.stringify(db);
+      document.getElementById("backup-modal").classList.add("open");
+    };
+    document.getElementById("backup-close-btn").onclick = () => document.getElementById("backup-modal").classList.remove("open");
+    document.getElementById("export-btn").onclick = () => {
+      backupArea.value = JSON.stringify(db);
+      backupArea.select();
+    };
+    document.getElementById("import-btn").onclick = () => {
+      try {
+        const parsed = JSON.parse(backupArea.value);
+        if (parsed && typeof parsed === "object") {
+          db = Object.assign(loadData(), parsed);
+          saveData();
+          pickQuestion();
+          document.getElementById("backup-modal").classList.remove("open");
+        }
+      } catch (e) {}
+    };
+
+    renderHud();
+    pickQuestion();
   </script>
 </body>
 </html>
