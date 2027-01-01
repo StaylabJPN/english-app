@@ -6,21 +6,23 @@
   <title>中1英語 3分トレーニング（開隆堂）</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #2563eb;
-      --primary-d: #1d4ed8;
-      --over-time: #d97706;
-      --over-bg: #fef3c7;
-      --ok-bg: #dcfce7;
-      --ok-tx: #14532d;
-      --ng-bg: #fee2e2;
-      --ng-tx: #7f1d1d;
-      --border: #cbd5e1;
-      --chip-bg: #e0e7ff;
-      --chip-tx: #1e3a8a;
+      --bg: #FFF8EC;
+      --surface: #FFFFFF;
+      --orange: #FF8A3D;
+      --orange-dark: #E87428;
+      --orange-soft: #FFE8C7;
+      --border: #FFD9AE;
+      --text: #333333;
+      --muted: #6E5E52;
+      --ok-bg: #DCFCE7;
+      --ok-bd: #16A34A;
+      --ok-tx: #14532D;
+      --ng-bg: #FEE2E2;
+      --ng-bd: #DC2626;
+      --ng-tx: #7F1D1D;
+      --over-bg: #FEF3C7;
+      --over-tx: #B45309;
+      --font: "BIZ UDPGothic", "BIZ UDPゴシック", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -29,92 +31,85 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
       background: var(--bg);
       color: var(--text);
+      font-family: var(--font);
       touch-action: manipulation;
     }
     .shell {
       height: 100dvh;
-      max-width: 560px;
+      max-width: 540px;
       margin: 0 auto;
-      padding: calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));
+      padding: calc(8px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom));
       display: grid;
       grid-template-rows: auto auto 1fr auto;
       gap: 8px;
     }
-    .top-bar {
+    .top-pills {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 10px;
-      font-size: 13px;
+      gap: 6px;
+      flex-wrap: nowrap;
     }
-    .brand { font-weight: 700; white-space: nowrap; }
-    .top-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-    .pill-btn {
+    .pill {
       border: 1px solid var(--border);
-      background: #f8fafc;
+      background: var(--orange-soft);
       color: var(--text);
-      border-radius: 8px;
-      padding: 6px 10px;
+      border-radius: 999px;
+      padding: 6px 12px;
       min-height: 34px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      font-family: var(--font);
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .pill-btn.done { background: var(--ok-bg); color: var(--ok-tx); border-color: #86efac; }
-    .goal-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 10px;
+    .pill.done {
+      background: var(--ok-bg);
+      border-color: var(--ok-bd);
+      color: var(--ok-tx);
+    }
+    .pill.over {
+      background: var(--over-bg);
+      border-color: var(--over-tx);
+      color: var(--over-tx);
+    }
+    .progress-wrap {
       display: grid;
-      gap: 5px;
+      gap: 4px;
     }
-    .goal-row {
+    .progress-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       white-space: nowrap;
     }
-    .goal-row strong { color: var(--text); }
-    .time-pill {
-      padding: 1px 6px;
-      border-radius: 6px;
-      background: #f1f5f9;
-    }
-    .time-pill.over {
-      background: var(--over-bg);
-      color: var(--over-time);
-      font-weight: 700;
-    }
-    .time-pill.over strong { color: var(--over-time); }
-    .bar {
-      height: 7px;
-      background: #e2e8f0;
+    .progress-track {
+      width: 100%;
+      height: 10px;
       border-radius: 999px;
+      background: var(--orange-soft);
       overflow: hidden;
     }
-    .bar-fill {
+    .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--primary);
-      transition: width 0.25s ease;
+      border-radius: 999px;
+      background: var(--orange);
+      transition: width 0.2s ease;
     }
-    .bar-fill.ok { background: #16a34a; }
-    .main-card {
-      background: var(--card);
+    .progress-fill.done { background: var(--ok-bd); }
+    .card {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 18px;
       padding: 12px;
       display: grid;
       grid-template-rows: auto auto 1fr auto;
@@ -129,17 +124,21 @@
     }
     .tab {
       border: 1px solid var(--border);
-      background: #f8fafc;
+      background: var(--surface);
       color: var(--text);
-      border-radius: 9px;
-      padding: 9px 4px;
-      min-height: 40px;
+      border-radius: 12px;
+      min-height: 38px;
       font-size: 13px;
       font-weight: 700;
+      font-family: var(--font);
       cursor: pointer;
     }
-    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .controls {
+    .tab.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #FFFFFF;
+    }
+    .sub-controls {
       display: flex;
       gap: 6px;
       align-items: center;
@@ -147,13 +146,14 @@
     select {
       flex: 1;
       min-width: 0;
-      min-height: 38px;
+      min-height: 36px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 13px;
-      background: #fff;
+      border-radius: 10px;
+      background: var(--surface);
       color: var(--text);
+      font-size: 12px;
+      font-family: var(--font);
+      padding: 0 8px;
     }
     .q-area {
       display: flex;
@@ -164,118 +164,148 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
-    .badge-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--muted);
+    .q-head {
+      text-align: center;
+      display: grid;
+      gap: 2px;
     }
-    .badge-left { display: flex; align-items: center; gap: 6px; }
-    .badge {
-      background: #e2e8f0;
-      color: #334155;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .q-text {
-      font-size: 20px;
+    .q-main {
+      font-size: 26px;
       font-weight: 800;
-      line-height: 1.3;
+      line-height: 1.25;
+      color: var(--text);
       word-break: break-word;
+    }
+    .q-sub {
+      font-size: 12px;
+      color: var(--muted);
     }
     .opts {
       display: grid;
-      gap: 7px;
+      gap: 8px;
     }
     .opt {
+      width: 100%;
       text-align: left;
-      border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface);
+      border: 2px solid var(--border);
       color: var(--text);
-      border-radius: 10px;
-      padding: 11px 12px;
-      min-height: 46px;
-      font-size: 15px;
-      line-height: 1.25;
+      border-radius: 18px;
+      padding: 12px 16px;
+      min-height: 50px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: var(--font);
       cursor: pointer;
     }
-    .opt.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: #16a34a; font-weight: 700; }
-    .opt.ng { background: var(--ng-bg); color: var(--ng-tx); border-color: #dc2626; }
+    .opt.selected {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #FFFFFF;
+    }
+    .opt.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-bd);
+      color: var(--ok-tx);
+    }
+    .opt.ng {
+      background: var(--ng-bg);
+      border-color: var(--ng-bd);
+      color: var(--ng-tx);
+    }
     .ans-box {
-      min-height: 54px;
-      border: 1.5px dashed var(--border);
-      border-radius: 10px;
-      padding: 6px;
-      background: #f8fafc;
+      min-height: 92px;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: 18px;
+      padding: 10px;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       align-content: flex-start;
     }
     .pool-box {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
     }
     .chip {
-      border: 1px solid #c7d2fe;
-      background: var(--chip-bg);
-      color: var(--chip-tx);
-      border-radius: 8px;
-      padding: 8px 11px;
-      min-height: 40px;
-      font-size: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      min-height: 42px;
+      font-size: 15px;
       font-weight: 700;
+      font-family: var(--font);
       cursor: pointer;
-      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .chip.sel { background: #bfdbfe; border-color: #60a5fa; }
+    .chip.placed {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #FFFFFF;
+    }
+    .chip.used {
+      background: var(--surface);
+      border-color: var(--orange-soft);
+      color: #C7B9AC;
+      opacity: 0.55;
+    }
     .chip.punct {
-      min-width: 38px;
-      background: #fef3c7;
-      border-color: #fcd34d;
-      color: #78350f;
-      font-size: 16px;
-      padding: 8px 8px;
-    }
-    .chip.punct.sel {
-      background: #fde68a;
-      border-color: #f59e0b;
+      min-width: 44px;
+      padding: 8px 10px;
+      font-size: 17px;
     }
     .fb {
-      border-radius: 9px;
-      padding: 8px 10px;
+      border-radius: 12px;
+      padding: 8px 12px;
       font-size: 12px;
+      font-weight: 700;
       line-height: 1.35;
       display: none;
     }
-    .fb.show.ok { display: block; background: var(--ok-bg); color: var(--ok-tx); }
-    .fb.show.ng { display: block; background: var(--ng-bg); color: var(--ng-tx); }
+    .fb.show.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-bd); color: var(--ok-tx); }
+    .fb.show.ng { display: block; background: var(--ng-bg); border: 1px solid var(--ng-bd); color: var(--ng-tx); }
     .act-row {
-      display: flex;
-      gap: 7px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+    }
+    .act-row.single {
+      grid-template-columns: 1fr;
+    }
+    .act-row.two-equal {
+      grid-template-columns: 1fr 1fr;
     }
     .btn {
-      flex: 1;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 8px;
-      min-height: 44px;
-      font-size: 14px;
-      font-weight: 700;
+      border-radius: 18px;
+      min-height: 50px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: var(--font);
       cursor: pointer;
     }
-    .btn-p { background: var(--primary); color: #fff; }
-    .btn-p:active { background: var(--primary-d); }
-    .btn-s { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .bottom-bar {
+    .btn-reset {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--text);
+    }
+    .btn-check {
+      background: var(--orange);
+      border: 2px solid var(--orange);
+      color: #FFFFFF;
+    }
+    .btn-check:active { background: var(--orange-dark); border-color: var(--orange-dark); }
+    .footer-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 11px;
       color: var(--muted);
       padding: 0 2px;
@@ -283,53 +313,54 @@
     .empty {
       text-align: center;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1.6;
+      padding: 12px 4px;
     }
-    .result-summary {
+    .res-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
     }
-    .res-box {
-      background: #f8fafc;
+    .res-cell {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 8px 6px;
       text-align: center;
     }
-    .res-box span { display: block; font-size: 11px; color: var(--muted); }
-    .res-box strong { font-size: 16px; color: var(--text); }
+    .res-cell span { display: block; font-size: 11px; color: var(--muted); }
+    .res-cell strong { font-size: 16px; color: var(--text); }
     .mistake-list {
       display: grid;
       gap: 6px;
     }
     .mistake-item {
-      background: #fff5f5;
-      border: 1px solid #fecaca;
-      border-radius: 9px;
-      padding: 7px 9px;
+      background: var(--ng-bg);
+      border: 1px solid var(--ng-bd);
+      border-radius: 12px;
+      padding: 8px 10px;
       font-size: 12px;
+      color: var(--ng-tx);
       line-height: 1.35;
     }
-    .mistake-item .m-top { font-weight: 700; color: var(--ng-tx); }
-    .mistake-item .m-sub { color: var(--text); }
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(51, 51, 51, 0.45);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 12px;
-      z-index: 30;
+      z-index: 40;
     }
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      border-radius: 14px;
+      max-width: 400px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 18px;
       padding: 14px;
       display: grid;
       gap: 10px;
@@ -339,47 +370,61 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
+      font-weight: 800;
     }
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 3px;
-      text-align: center;
-      font-size: 11px;
       width: 100%;
+      text-align: center;
     }
-    .cal-dow { color: var(--muted); font-weight: 700; padding: 2px 0; min-width: 0; }
+    .cal-dow {
+      min-width: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 2px 0;
+    }
     .cal-day {
       min-width: 0;
       width: 100%;
-      height: 38px;
-      border-radius: 7px;
-      border: 1px solid #e2e8f0;
-      background: #fff;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font);
+      padding: 0;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0;
       line-height: 1.1;
     }
     .cal-day.empty { border: none; background: transparent; cursor: default; }
     .cal-day.future { opacity: 0.35; cursor: not-allowed; }
-    .cal-day.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-    .cal-day.auto { background: #dcfce7; border-color: #22c55e; color: #14532d; }
-    .cal-day.manual { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; }
-    .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+    .cal-day.today { border: 2px solid var(--orange); }
+    .cal-day.auto { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); }
+    .cal-day.manual { background: var(--orange-soft); border-color: var(--orange); color: var(--text); }
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
     textarea {
       width: 100%;
       height: 96px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
       padding: 8px;
       font-size: 12px;
       font-family: monospace;
@@ -388,33 +433,31 @@
 </head>
 <body>
   <div class="shell">
-    <div class="top-bar">
-      <span class="brand">中1英語 3分</span>
-      <div class="top-meta">
-        <span>連続<strong id="streak-val">0</strong>日</span>
-        <span>苦手<strong id="weak-val">0</strong></span>
-        <button class="pill-btn" id="cal-open-btn">カレンダー</button>
-      </div>
+    <div class="top-pills">
+      <button type="button" class="pill" id="streak-pill">連続 <span id="streak-val">0</span>日</button>
+      <button type="button" class="pill" id="step-pill">単語 0/10</button>
+      <button type="button" class="pill" id="cal-open-btn">カレンダー</button>
     </div>
 
-    <div class="goal-box">
-      <div class="goal-row">
-        <span class="time-pill" id="time-pill">時間 <strong id="time-txt">0:00/3:00</strong></span>
-        <span>単語 <strong id="vocab-txt">0/10</strong></span>
-        <span>語順 <strong id="gram-txt">0/5</strong></span>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="pill" id="time-pill" style="min-height:24px;padding:2px 8px;font-size:11px;">時間 <span id="time-txt">0:00/3:00</span></span>
+        <span>単語 <span id="vocab-txt">0/10</span> ・ 語順 <span id="gram-txt">0/5</span></span>
         <span id="goal-status">未達成</span>
       </div>
-      <div class="bar"><div class="bar-fill" id="goal-bar"></div></div>
+      <div class="progress-track">
+        <div class="progress-fill" id="goal-bar"></div>
+      </div>
     </div>
 
-    <main class="main-card">
+    <main class="card">
       <div class="tabs">
-        <button class="tab active" data-mode="vocab">単語</button>
-        <button class="tab" data-mode="grammar">語順</button>
-        <button class="tab" data-mode="weak">苦手</button>
+        <button type="button" class="tab active" data-mode="vocab">単語</button>
+        <button type="button" class="tab" data-mode="grammar">語順</button>
+        <button type="button" class="tab" data-mode="weak">苦手</button>
       </div>
 
-      <div class="controls">
+      <div class="sub-controls">
         <select id="range-sel">
           <option value="all">全ページ</option>
           <option value="1-40">p.1〜40</option>
@@ -422,48 +465,47 @@
           <option value="81-120">p.81〜120</option>
           <option value="121-150">p.121〜144</option>
         </select>
-        <button class="pill-btn" id="dir-btn" title="単語の出題方向">英→和</button>
+        <button type="button" class="pill" id="dir-btn">英→和</button>
       </div>
 
       <div class="q-area" id="q-area"></div>
-
-      <div class="act-row" id="act-row"></div>
+      <div class="act-row single" id="act-row"></div>
     </main>
 
-    <div class="bottom-bar">
-      <span>正答率 <strong id="acc-txt">0%</strong>（2回連続正解で苦手卒業）</span>
-      <button class="pill-btn" id="backup-open-btn">保存/復元</button>
+    <div class="footer-bar">
+      <span>苦手 <span id="weak-val">0</span> ・ 正答率 <span id="acc-txt">0%</span></span>
+      <button type="button" class="pill" id="backup-open-btn" style="min-height:28px;padding:3px 10px;">保存/復元</button>
     </div>
   </div>
 
-  <!-- カレンダーモーダル -->
   <div class="modal-bg" id="cal-modal">
     <div class="modal">
       <div class="cal-head">
-        <button class="pill-btn" id="prev-m">‹</button>
+        <button type="button" class="pill" id="prev-m">‹</button>
         <span id="cal-title"></span>
-        <button class="pill-btn" id="next-m">›</button>
+        <button type="button" class="pill" id="next-m">›</button>
       </div>
       <div class="legend">
-        <span>■ 自動達成（3分＋単10＋順5）</span>
-        <span>■ 後追い（前日までタップ可）</span>
+        <span>緑: 自動達成（3分＋単10＋順5）</span>
+        <span>橙: 後追い（前日までタップ可）</span>
       </div>
       <div class="cal-grid" id="cal-grid"></div>
-      <div class="act-row">
-        <button class="btn btn-s" id="cal-close-btn">閉じる</button>
+      <div class="act-row single">
+        <button type="button" class="btn btn-reset" id="cal-close-btn">閉じる</button>
       </div>
     </div>
   </div>
 
-  <!-- バックアップモーダル -->
   <div class="modal-bg" id="backup-modal">
     <div class="modal">
       <div class="cal-head"><span>学習データの保存・復元</span></div>
       <textarea id="backup-area" placeholder="JSONデータがここに表示されます"></textarea>
-      <div class="act-row">
-        <button class="btn btn-s" id="export-btn">書き出し</button>
-        <button class="btn btn-p" id="import-btn">読み込み</button>
-        <button class="btn btn-s" id="backup-close-btn">閉じる</button>
+      <div class="act-row two-equal">
+        <button type="button" class="btn btn-reset" id="export-btn">書き出し</button>
+        <button type="button" class="btn btn-check" id="import-btn">読み込み</button>
+      </div>
+      <div class="act-row single">
+        <button type="button" class="btn btn-reset" id="backup-close-btn">閉じる</button>
       </div>
     </div>
   </div>
@@ -503,36 +545,28 @@
 
     function normalizeDb(raw) {
       const base = {
-        correct: 0,
-        total: 0,
-        weakStreak: {},
-        dailySec: {},
-        dailyVocab: {},
-        dailyGrammar: {},
-        autoDates: [],
-        manualDates: []
+        correct: 0, total: 0, weakStreak: {},
+        dailySec: {}, dailyVocab: {}, dailyGrammar: {},
+        autoDates: [], manualDates: []
       };
       if (!raw || typeof raw !== "object") return base;
-      const merged = Object.assign(base, raw);
-      merged.autoDates = Array.isArray(merged.autoDates) ? [...new Set(merged.autoDates)] : [];
-      merged.manualDates = Array.isArray(merged.manualDates) ? [...new Set(merged.manualDates)] : [];
-      merged.weakStreak = (merged.weakStreak && typeof merged.weakStreak === "object") ? merged.weakStreak : {};
-      merged.dailySec = (merged.dailySec && typeof merged.dailySec === "object") ? merged.dailySec : {};
-      merged.dailyVocab = (merged.dailyVocab && typeof merged.dailyVocab === "object") ? merged.dailyVocab : {};
-      merged.dailyGrammar = (merged.dailyGrammar && typeof merged.dailyGrammar === "object") ? merged.dailyGrammar : {};
-      return merged;
+      const m = Object.assign(base, raw);
+      m.autoDates = Array.isArray(m.autoDates) ? [...new Set(m.autoDates)] : [];
+      m.manualDates = Array.isArray(m.manualDates) ? [...new Set(m.manualDates)] : [];
+      m.weakStreak = (m.weakStreak && typeof m.weakStreak === "object") ? m.weakStreak : {};
+      m.dailySec = (m.dailySec && typeof m.dailySec === "object") ? m.dailySec : {};
+      m.dailyVocab = (m.dailyVocab && typeof m.dailyVocab === "object") ? m.dailyVocab : {};
+      m.dailyGrammar = (m.dailyGrammar && typeof m.dailyGrammar === "object") ? m.dailyGrammar : {};
+      return m;
     }
 
     function loadData() {
-      const keys = [STORAGE_KEY, ...LEGACY_KEYS];
-      for (const k of keys) {
+      for (const k of [STORAGE_KEY, ...LEGACY_KEYS]) {
         try {
-          const str = localStorage.getItem(k);
-          if (!str) continue;
-          const parsed = JSON.parse(str);
-          if (parsed && typeof parsed === "object") {
-            return normalizeDb(parsed);
-          }
+          const s = localStorage.getItem(k);
+          if (!s) continue;
+          const p = JSON.parse(s);
+          if (p && typeof p === "object") return normalizeDb(p);
         } catch (e) {}
       }
       return normalizeDb(null);
@@ -544,12 +578,11 @@
     let reverseVocab = false;
     let currentQ = null;
     let answered = false;
-    let selectedChips = [];
-    let poolChips = [];
+    let chipsAll = [];
+    let selectedOrder = [];
     let calDate = new Date();
 
     let session = {
-      active: true,
       finished: false,
       vocabDone: 0,
       grammarDone: 0,
@@ -576,13 +609,11 @@
     }
 
     function calcStreak() {
-      const doneSet = new Set([...db.autoDates, ...db.manualDates]);
+      const done = new Set([...db.autoDates, ...db.manualDates]);
       let streak = 0;
       const cur = new Date();
-      if (!doneSet.has(dateKey(cur))) {
-        cur.setDate(cur.getDate() - 1);
-      }
-      while (doneSet.has(dateKey(cur))) {
+      if (!done.has(dateKey(cur))) cur.setDate(cur.getDate() - 1);
+      while (done.has(dateKey(cur))) {
         streak += 1;
         cur.setDate(cur.getDate() - 1);
       }
@@ -606,24 +637,27 @@
       document.getElementById("vocab-txt").textContent = `${vDisp}/${GOAL_VOCAB}`;
       document.getElementById("gram-txt").textContent = `${gDisp}/${GOAL_GRAMMAR}`;
 
-      const pSec = Math.min(1, sec / GOAL_SEC);
-      const pVoc = Math.min(1, (db.dailyVocab[k] || 0) / GOAL_VOCAB);
-      const pGra = Math.min(1, (db.dailyGrammar[k] || 0) / GOAL_GRAMMAR);
-      const pct = Math.round(((pSec + pVoc + pGra) / 3) * 100);
+      const stepPill = document.getElementById("step-pill");
+      if (session.finished) stepPill.textContent = "結果 15/15";
+      else if (mode === "vocab") stepPill.textContent = `単語 ${Math.min(session.vocabDone, GOAL_VOCAB)}/${GOAL_VOCAB}`;
+      else if (mode === "grammar") stepPill.textContent = `語順 ${Math.min(session.grammarDone, GOAL_GRAMMAR)}/${GOAL_GRAMMAR}`;
+      else stepPill.textContent = "苦手復習";
 
+      const pct = Math.round(((Math.min(1, sec / GOAL_SEC) + Math.min(1, (db.dailyVocab[k] || 0) / GOAL_VOCAB) + Math.min(1, (db.dailyGrammar[k] || 0) / GOAL_GRAMMAR)) / 3) * 100);
       const bar = document.getElementById("goal-bar");
       bar.style.width = `${pct}%`;
 
       const isDone = db.autoDates.includes(k);
-      bar.classList.toggle("ok", isDone);
+      bar.classList.toggle("done", isDone);
       const status = document.getElementById("goal-status");
-      status.textContent = isDone ? "達成!" : "進行中";
-      status.style.color = isDone ? "#16a34a" : "var(--muted)";
+      status.textContent = isDone ? "達成" : "進行中";
+      status.style.color = isDone ? "#16A34A" : "var(--muted)";
 
       document.getElementById("streak-val").textContent = calcStreak();
+      document.getElementById("streak-pill").classList.toggle("done", isDone);
+      document.getElementById("cal-open-btn").classList.toggle("done", isDone);
       document.getElementById("weak-val").textContent = Object.keys(db.weakStreak).length;
       document.getElementById("acc-txt").textContent = db.total ? `${Math.round((db.correct / db.total) * 100)}%` : "0%";
-      document.getElementById("cal-open-btn").classList.toggle("done", isDone);
       document.getElementById("dir-btn").textContent = reverseVocab ? "和→英" : "英→和";
     }
 
@@ -652,25 +686,24 @@
     }
 
     function pickDistractors(item, pool) {
-      const baseGroup = posGroup(item.pos);
-      const sameTextFilter = (v) => v.id !== item.id && (reverseVocab ? v.en !== item.en : v.ja !== item.ja);
-      const candidates = pool.filter(sameTextFilter);
-
-      const sameGroup = shuffle(candidates.filter(v => posGroup(v.pos) === baseGroup));
-      const others = shuffle(candidates.filter(v => posGroup(v.pos) !== baseGroup));
-      const picked = sameGroup.slice(0, 3);
-      if (picked.length < 3) {
-        for (const o of others) {
-          if (picked.length >= 3) break;
-          picked.push(o);
-        }
+      const grp = posGroup(item.pos);
+      const cand = pool.filter(v => v.id !== item.id && (reverseVocab ? v.en !== item.en : v.ja !== item.ja));
+      const same = shuffle(cand.filter(v => posGroup(v.pos) === grp));
+      const other = shuffle(cand.filter(v => posGroup(v.pos) !== grp));
+      const out = same.slice(0, 3);
+      for (const o of other) {
+        if (out.length >= 3) break;
+        out.push(o);
       }
-      return picked;
+      return out;
+    }
+
+    function syncTabs() {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
     }
 
     function startNewSession(targetMode = "vocab") {
       session = {
-        active: true,
         finished: false,
         vocabDone: 0,
         grammarDone: 0,
@@ -684,20 +717,13 @@
       pickQuestion();
     }
 
-    function syncTabs() {
-      document.querySelectorAll(".tab").forEach(b => {
-        b.classList.toggle("active", b.dataset.mode === mode);
-      });
-    }
-
     function recordAnswer(id, type, ok, meta) {
       const k = dateKey();
       session.timerStarted = true;
       db.total += 1;
       if (ok) db.correct += 1;
 
-      const isWeakMode = mode === "weak";
-      if (!isWeakMode) {
+      if (mode !== "weak") {
         if (type === "vocab") {
           db.dailyVocab[k] = (db.dailyVocab[k] || 0) + 1;
           session.vocabDone += 1;
@@ -717,7 +743,6 @@
       } else {
         db.weakStreak[id] = 0;
       }
-
       checkAutoGoal();
       saveData();
     }
@@ -734,6 +759,7 @@
       if (mode === "grammar") {
         if (session.grammarDone >= GOAL_GRAMMAR) {
           session.finished = true;
+          renderHud();
           renderResult();
           return;
         }
@@ -752,55 +778,49 @@
         const pool = GRAMMAR.filter(g => inRange(g.p));
         currentQ = pool.length ? { type: "grammar", item: pool[Math.floor(Math.random() * pool.length)] } : null;
       } else {
-        const validEntries = [];
+        const list = [];
         for (const id of Object.keys(db.weakStreak)) {
           const v = VOCAB.find(x => x.id === id);
-          if (v) { validEntries.push({ type: "vocab", item: v }); continue; }
+          if (v) { list.push({ type: "vocab", item: v }); continue; }
           const g = GRAMMAR.find(x => x.id === id);
-          if (g) { validEntries.push({ type: "grammar", item: g }); }
+          if (g) list.push({ type: "grammar", item: g });
         }
-        currentQ = validEntries.length ? validEntries[Math.floor(Math.random() * validEntries.length)] : null;
+        currentQ = list.length ? list[Math.floor(Math.random() * list.length)] : null;
       }
+      renderHud();
       renderQuestion();
     }
 
     function renderQuestion() {
       const area = document.getElementById("q-area");
       const actRow = document.getElementById("act-row");
+      actRow.className = "act-row single";
       actRow.innerHTML = "";
 
       if (mode === "vocab" && !VOCAB.length) {
-        area.innerHTML = `<div class="empty">words.js が見つかりません。<br>index.html と同じ場所に配置してください。</div>`;
+        area.innerHTML = `<div class="empty">words.js が見つかりません。index.html と同じ場所に配置してください。</div>`;
         return;
       }
       if (!currentQ) {
-        area.innerHTML = `<div class="empty">対象の問題がありません。<br>範囲を変えるか、苦手卒業おめでとうございます。</div>`;
+        area.innerHTML = `<div class="empty">対象の問題がありません。範囲を変えるか、苦手卒業おめでとうございます。</div>`;
         return;
       }
-      if (currentQ.type === "vocab") {
-        renderVocab(area, actRow, currentQ.item);
-      } else {
-        renderGrammar(area, actRow, currentQ.item);
-      }
+      if (currentQ.type === "vocab") renderVocab(area, actRow, currentQ.item);
+      else renderGrammar(area, actRow, currentQ.item);
     }
 
     function renderVocab(area, actRow, item) {
       const pool = VOCAB.filter(v => inRange(v.p));
-      const fallbackPool = pool.length >= 4 ? pool : VOCAB;
-      const distractors = pickDistractors(item, fallbackPool);
-      const opts = shuffle([item, ...distractors]);
+      const fallback = pool.length >= 4 ? pool : VOCAB;
+      const opts = shuffle([item, ...pickDistractors(item, fallback)]);
       const prompt = reverseVocab ? item.ja : item.en;
-      const stepLabel = mode === "vocab" ? ` ${Math.min(session.vocabDone + 1, GOAL_VOCAB)}/${GOAL_VOCAB}` : " 苦手";
+      const step = mode === "vocab" ? `単語 ${Math.min(session.vocabDone + 1, GOAL_VOCAB)}/${GOAL_VOCAB}` : "苦手復習";
 
       area.innerHTML = `
-        <div class="badge-line">
-          <div class="badge-left">
-            <span class="badge">${reverseVocab ? "和→英" : "英→和"}</span>
-            <span>[${item.pos}] p.${item.p}</span>
-          </div>
-          <span>単語${stepLabel}</span>
+        <div class="q-head">
+          <div class="q-main">${prompt}</div>
+          <div class="q-sub">${item.pos}・p.${item.p} ・ ${step}</div>
         </div>
-        <div class="q-text">${prompt}</div>
         <div class="opts" id="opts"></div>
         <div class="fb" id="fb"></div>
       `;
@@ -810,21 +830,22 @@
 
       opts.forEach(o => {
         const b = document.createElement("button");
+        b.type = "button";
         b.className = "opt";
         b.textContent = reverseVocab ? o.en : o.ja;
         b.onclick = () => {
           if (answered) return;
           answered = true;
+          Array.from(optsEl.children).forEach(x => x.disabled = true);
+          b.classList.add("selected");
           const ok = o.id === item.id;
           recordAnswer(item.id, "vocab", ok, { type: "単語", q: item.en, a: item.ja });
-          Array.from(optsEl.children).forEach(x => x.disabled = true);
+          b.classList.remove("selected");
           b.classList.add(ok ? "ok" : "ng");
           fb.className = `fb show ${ok ? "ok" : "ng"}`;
-          fb.textContent = ok
-            ? `正解: ${item.en} = ${item.ja}`
-            : `不正解: ${item.en} = ${item.ja}（2回連続正解で苦手卒業）`;
-          const btnLabel = (mode === "vocab" && session.vocabDone >= GOAL_VOCAB) ? "語順5問へ" : "次へ";
-          actRow.innerHTML = `<button class="btn btn-p" id="next-btn">${btnLabel}</button>`;
+          fb.textContent = ok ? `正解: ${item.en} = ${item.ja}` : `不正解: ${item.en} = ${item.ja}`;
+          const label = (mode === "vocab" && session.vocabDone >= GOAL_VOCAB) ? "語順5問へ" : "次へ";
+          actRow.innerHTML = `<button type="button" class="btn btn-check" id="next-btn">${label}</button>`;
           document.getElementById("next-btn").onclick = advanceAfterAnswer;
         };
         optsEl.appendChild(b);
@@ -836,27 +857,23 @@
       return words.join(" ") + (punct || "");
     }
 
-    function resetGrammarState(item) {
+    function resetGrammarChips(item) {
       answered = false;
-      selectedChips = [];
-      const chips = item.words.map((w, i) => ({ id: `w${i}`, text: w, isPunct: false }));
-      chips.push({ id: "p0", text: item.punct || ".", isPunct: true });
-      poolChips = shuffle(chips);
+      selectedOrder = [];
+      const raw = item.words.map((w, i) => ({ uid: `w${i}`, text: w, isPunct: false }));
+      raw.push({ uid: "p0", text: item.punct || ".", isPunct: true });
+      chipsAll = shuffle(raw);
     }
 
     function renderGrammar(area, actRow, item) {
-      resetGrammarState(item);
-      const stepLabel = mode === "grammar" ? ` ${Math.min(session.grammarDone + 1, GOAL_GRAMMAR)}/${GOAL_GRAMMAR}` : " 苦手";
+      resetGrammarChips(item);
+      const step = mode === "grammar" ? `語順 ${Math.min(session.grammarDone + 1, GOAL_GRAMMAR)}/${GOAL_GRAMMAR}` : "苦手復習";
 
       area.innerHTML = `
-        <div class="badge-line">
-          <div class="badge-left">
-            <span class="badge">${item.unit}</span>
-            <span>p.${item.p}</span>
-          </div>
-          <span>語順${stepLabel}</span>
+        <div class="q-head">
+          <div class="q-main" style="font-size:21px;">${item.ja}</div>
+          <div class="q-sub">${item.unit}・p.${item.p} ・ ${step}</div>
         </div>
-        <div class="q-text">${item.ja}</div>
         <div class="ans-box" id="ans-box"></div>
         <div class="pool-box" id="pool-box"></div>
         <div class="fb" id="fb"></div>
@@ -869,74 +886,80 @@
       function draw() {
         ansBox.innerHTML = "";
         poolBox.innerHTML = "";
-        selectedChips.forEach((c, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = c.isPunct ? "chip punct sel" : "chip sel";
-          btn.textContent = c.text;
-          btn.onclick = () => {
+
+        selectedOrder.forEach(uid => {
+          const c = chipsAll.find(x => x.uid === uid);
+          if (!c) return;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = c.isPunct ? "chip placed punct" : "chip placed";
+          b.textContent = c.text;
+          b.onclick = () => {
             if (answered) return;
-            selectedChips.splice(idx, 1);
-            poolChips.push(c);
+            selectedOrder = selectedOrder.filter(x => x !== uid);
             draw();
           };
-          ansBox.appendChild(btn);
+          ansBox.appendChild(b);
         });
-        poolChips.forEach((c, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = c.isPunct ? "chip punct" : "chip";
-          btn.textContent = c.text;
-          btn.onclick = () => {
-            if (answered) return;
-            poolChips.splice(idx, 1);
-            selectedChips.push(c);
+
+        chipsAll.forEach(c => {
+          const isUsed = selectedOrder.includes(c.uid);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = (c.isPunct ? "chip punct" : "chip") + (isUsed ? " used" : "");
+          b.textContent = c.text;
+          b.onclick = () => {
+            if (answered || isUsed) return;
+            selectedOrder.push(c.uid);
             draw();
           };
-          poolBox.appendChild(btn);
+          poolBox.appendChild(b);
         });
       }
 
-      function renderActions() {
+      function drawActions() {
         if (!answered) {
+          actRow.className = "act-row";
           actRow.innerHTML = `
-            <button type="button" class="btn btn-s" id="reset-btn">やり直し</button>
-            <button type="button" class="btn btn-p" id="check-btn">判定</button>
+            <button type="button" class="btn btn-reset" id="reset-btn">やり直し</button>
+            <button type="button" class="btn btn-check" id="check-btn">判定する</button>
           `;
           document.getElementById("reset-btn").onclick = () => {
             fb.className = "fb";
             fb.textContent = "";
-            resetGrammarState(item);
+            resetGrammarChips(item);
             draw();
-            renderActions();
+            drawActions();
           };
           document.getElementById("check-btn").onclick = () => {
             if (answered) return;
-            if (!selectedChips.length) {
+            if (!selectedOrder.length) {
               fb.className = "fb show ng";
-              fb.textContent = "単語チップを選んでから「判定」を押してください。";
+              fb.textContent = "チップを選んでから判定してください。";
               return;
             }
             answered = true;
-            const userWords = selectedChips.filter(c => !c.isPunct).map(c => c.text);
-            const userPunct = selectedChips.filter(c => c.isPunct).map(c => c.text).join("");
-            const userSent = formatSentence(userWords, userPunct);
-            const ansSent = formatSentence(item.words, item.punct);
-            const ok = userSent === ansSent;
-            recordAnswer(item.id, "grammar", ok, { type: "語順", q: item.ja, a: ansSent });
+            const chosen = selectedOrder.map(uid => chipsAll.find(x => x.uid === uid)).filter(Boolean);
+            const uWords = chosen.filter(c => !c.isPunct).map(c => c.text);
+            const uPunct = chosen.filter(c => c.isPunct).map(c => c.text).join("");
+            const uSent = formatSentence(uWords, uPunct);
+            const aSent = formatSentence(item.words, item.punct);
+            const ok = uSent === aSent;
+            recordAnswer(item.id, "grammar", ok, { type: "語順", q: item.ja, a: aSent });
             fb.className = `fb show ${ok ? "ok" : "ng"}`;
-            fb.textContent = ok ? `正解: ${ansSent}` : `正解: ${ansSent}（${item.hint}）`;
-            renderActions();
+            fb.textContent = ok ? `正解: ${aSent}` : `不正解: ${aSent}（${item.hint}）`;
+            drawActions();
           };
         } else {
-          const btnLabel = (mode === "grammar" && session.grammarDone >= GOAL_GRAMMAR) ? "結果を見る" : "次へ";
-          actRow.innerHTML = `<button type="button" class="btn btn-p" id="next-btn">${btnLabel}</button>`;
+          actRow.className = "act-row single";
+          const label = (mode === "grammar" && session.grammarDone >= GOAL_GRAMMAR) ? "結果を見る" : "次へ";
+          actRow.innerHTML = `<button type="button" class="btn btn-check" id="next-btn">${label}</button>`;
           document.getElementById("next-btn").onclick = advanceAfterAnswer;
         }
       }
 
       draw();
-      renderActions();
+      drawActions();
     }
 
     function renderResult() {
@@ -945,31 +968,23 @@
       const total15 = GOAL_VOCAB + GOAL_GRAMMAR;
       const acc = Math.round((session.correct / total15) * 100);
 
-      const mistakesHtml = session.mistakes.length
-        ? session.mistakes.map(m => `
-            <div class="mistake-item">
-              <div class="m-top">[${m.type}] ${m.q}</div>
-              <div class="m-sub">正解: ${m.a}</div>
-            </div>
-          `).join("")
-        : `<div class="empty">全問正解です。間違いはありませんでした。</div>`;
+      const mHtml = session.mistakes.length
+        ? session.mistakes.map(m => `<div class="mistake-item">[${m.type}] ${m.q} → ${m.a}</div>`).join("")
+        : `<div class="empty">間違いはありませんでした。</div>`;
 
       area.innerHTML = `
-        <div class="badge-line">
-          <span class="badge">15問完了</span>
-          <span>結果レポート</span>
+        <div class="res-grid">
+          <div class="res-cell"><span>正解数</span><strong>${session.correct}/15</strong></div>
+          <div class="res-cell"><span>正答率</span><strong>${acc}%</strong></div>
+          <div class="res-cell"><span>所要時間</span><strong>${formatSec(session.elapsedSec)}</strong></div>
         </div>
-        <div class="result-summary">
-          <div class="res-box"><span>正解数</span><strong>${session.correct}/15</strong></div>
-          <div class="res-box"><span>正答率</span><strong>${acc}%</strong></div>
-          <div class="res-box"><span>所要時間</span><strong>${formatSec(session.elapsedSec)}</strong></div>
-        </div>
-        <div class="mistake-list">${mistakesHtml}</div>
+        <div class="mistake-list">${mHtml}</div>
       `;
 
+      actRow.className = "act-row two-equal";
       actRow.innerHTML = `
-        <button type="button" class="btn btn-s" id="go-weak-btn">苦手復習へ</button>
-        <button type="button" class="btn btn-p" id="retry-15-btn">もう一度15問</button>
+        <button type="button" class="btn btn-reset" id="go-weak-btn">苦手復習へ</button>
+        <button type="button" class="btn btn-check" id="retry-btn">もう一度15問</button>
       `;
       document.getElementById("go-weak-btn").onclick = () => {
         session.finished = false;
@@ -977,7 +992,7 @@
         syncTabs();
         pickQuestion();
       };
-      document.getElementById("retry-15-btn").onclick = () => startNewSession("vocab");
+      document.getElementById("retry-btn").onclick = () => startNewSession("vocab");
     }
 
     function renderCalendar() {
@@ -999,9 +1014,9 @@
       const todayK = dateKey();
 
       for (let i = 0; i < firstDow; i++) {
-        const empty = document.createElement("div");
-        empty.className = "cal-day empty";
-        grid.appendChild(empty);
+        const e = document.createElement("div");
+        e.className = "cal-day empty";
+        grid.appendChild(e);
       }
 
       for (let day = 1; day <= lastDay; day++) {
@@ -1010,37 +1025,29 @@
         const isManual = db.manualDates.includes(k);
         const isFuture = k > todayK;
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cal-day";
-        if (k === todayK) btn.classList.add("today");
-        if (isFuture) btn.classList.add("future");
-        if (isAuto) btn.classList.add("auto");
-        else if (isManual) btn.classList.add("manual");
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cal-day";
+        if (k === todayK) b.classList.add("today");
+        if (isFuture) b.classList.add("future");
+        if (isAuto) b.classList.add("auto");
+        else if (isManual) b.classList.add("manual");
 
-        btn.innerHTML = `<span>${day}</span><span>${isAuto ? "✓" : (isManual ? "済" : "")}</span>`;
-        btn.onclick = () => {
+        b.innerHTML = `<span>${day}</span><span>${isAuto ? "✓" : (isManual ? "済" : "")}</span>`;
+        b.onclick = () => {
           if (k >= todayK || isAuto) return;
-          if (db.manualDates.includes(k)) {
-            db.manualDates = db.manualDates.filter(x => x !== k);
-          } else {
-            db.manualDates.push(k);
-          }
+          if (db.manualDates.includes(k)) db.manualDates = db.manualDates.filter(x => x !== k);
+          else db.manualDates.push(k);
           saveData();
           renderCalendar();
         };
-        grid.appendChild(btn);
+        grid.appendChild(b);
       }
     }
 
     setInterval(() => {
-      const anyModalOpen = document.querySelector(".modal-bg.open");
-      if (
-        session.timerStarted &&
-        !session.finished &&
-        document.visibilityState === "visible" &&
-        !anyModalOpen
-      ) {
+      const modalOpen = document.querySelector(".modal-bg.open");
+      if (session.timerStarted && !session.finished && document.visibilityState === "visible" && !modalOpen) {
         const k = dateKey();
         db.dailySec[k] = (db.dailySec[k] || 0) + 1;
         session.elapsedSec += 1;
@@ -1049,10 +1056,10 @@
       }
     }, 1000);
 
-    document.querySelectorAll(".tab").forEach(btn => {
-      btn.onclick = () => {
+    document.querySelectorAll(".tab").forEach(b => {
+      b.onclick = () => {
         session.finished = false;
-        mode = btn.dataset.mode;
+        mode = b.dataset.mode;
         syncTabs();
         pickQuestion();
       };
