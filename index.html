@@ -1,73 +1,506 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>まいにち英語 3分チャレンジ</title>
-<style>
-:root{--bg:#fff8f0;--card:#fff;--ink:#333;--accent:#e67e22;--good:#27ae60;--bad:#e74c3c}
-*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic",sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:480px;margin:0 auto;padding:20px}
-h1{font-size:22px;text-align:center}
-.card{background:var(--card);border-radius:16px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin:16px 0;text-align:center}
-.word{font-size:40px;font-weight:bold;margin:12px 0}
-button{display:block;width:100%;padding:16px;margin:10px 0;font-size:18px;border:2px solid #f0d9c0;border-radius:12px;background:#fff;cursor:pointer}
-button:active{background:#fdebd0}
-.primary{background:var(--accent);color:#fff;border:none;font-weight:bold}
-.correct{background:#d5f5e3!important;border-color:var(--good)!important}
-.wrong{background:#fadbd8!important;border-color:var(--bad)!important}
-.progress{height:10px;background:#f0d9c0;border-radius:5px;overflow:hidden}
-.bar{height:100%;background:var(--accent);transition:width .3s}
-.streak{font-size:18px;text-align:center}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
-.cal div{padding:6px 0;font-size:12px;border-radius:6px;background:#f7f7f7}
-.cal .done{background:#fdebd0;font-weight:bold}
-.small{font-size:13px;color:#888}
-</style></head><body><div class="wrap">
-<h1>まいにち英語 3分チャレンジ</h1>
-<div class="streak" id="streak"></div>
-<div id="app"></div>
-<div class="card"><div>今月の記録</div><div class="cal" id="cal"></div>
-<p class="small">終わったら結果画面をスクショして送ってね</p></div>
-<div class="card"><div>記録のお引っ越し</div><p class="small">URLが変わるときは、古いページで「記録コードをコピー」して、新しいページで貼り付けてね</p><button onclick="exportCode()">記録コードをコピー</button><button onclick="importCode()">記録コードを貼り付けて取り込む</button></div>
-</div>
-<script>
-const WORDS=[
-["apple","りんご"],["book","本"],["cat","ねこ"],["dog","いぬ"],["school","学校"],
-["friend","友達"],["teacher","先生"],["student","生徒"],["morning","朝"],["night","夜"],
-["water","水"],["food","食べ物"],["house","家"],["car","車"],["train","電車"],
-["music","音楽"],["sport","スポーツ"],["happy","うれしい"],["big","大きい"],["small","小さい"],
-["new","新しい"],["old","古い"],["good","良い"],["bad","悪い"],["fast","速い"],
-["slow","遅い"],["hot","暑い"],["cold","寒い"],["easy","簡単な"],["difficult","難しい"],
-["like","好き"],["play","遊ぶ・する"],["study","勉強する"],["read","読む"],["write","書く"],
-["speak","話す"],["listen","聞く"],["walk","歩く"],["run","走る"],["eat","食べる"],
-["drink","飲む"],["sleep","寝る"],["wake","起きる"],["go","行く"],["come","来る"],
-["see","見る"],["make","作る"],["take","取る・連れて行く"],["give","与える"],["help","助ける"],
-["today","今日"],["tomorrow","明日"],["yesterday","昨日"],["week","週"],["year","年"],
-["time","時間"],["day","日"],["people","人々"],["family","家族"],["mother","母"],
-["father","父"],["sister","姉・妹"],["brother","兄・弟"],["child","子ども"],["man","男性"],
-["woman","女性"],["name","名前"],["place","場所"],["thing","もの"],["way","方法・道"]
-];
-let qs=[],idx=0,score=0,wrong=[];
-const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const today=()=>fmt(new Date());
-const store=JSON.parse(localStorage.getItem("eng")||'{"days":{},"wrong":[]}');
-function save(){localStorage.setItem("eng",JSON.stringify(store))}
-function shuffle(a){return a.sort(()=>Math.random()-.5)}
-function streak(){let s=0,d=new Date();while(true){const k=fmt(d);if(store.days[k]){s++;d.setDate(d.getDate()-1)}else if(k===today()){d.setDate(d.getDate()-1)}else break}return s}
-function renderCal(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),last=new Date(y,m+1,0).getDate();let h="";for(let i=1;i<=last;i++){const k=`${y}-${String(m+1).padStart(2,"0")}-${String(i).padStart(2,"0")}`;h+=`<div class="${store.days[k]?"done":""}">${i}${store.days[k]?"✓":""}</div>`}document.getElementById("cal").innerHTML=h;
-document.getElementById("streak").textContent=`連続 ${streak()} 日 ／ 今日は${store.days[today()]?"完了済み✓":"まだだよ"}`}
-function start(){const pool=[...WORDS];shuffle(pool);qs=pool.slice(0,10);idx=0;score=0;wrong=[];show()}
-function show(){const app=document.getElementById("app");
-if(idx>=qs.length){store.days[today()]=score;store.wrong=[...new Set([...store.wrong,...wrong])];save();renderCal();
-app.innerHTML=`<div class="card"><div class="word">${score} / 10</div><p>${score>=8?"すごい！よくできたね":score>=5?"いい調子！":"おつかれさま！復習しよう"}</p>${wrong.length?`<p>復習する単語：${wrong.join("、")}</p>`:""}<button class="primary" onclick="start()">もう1回</button></div>`;return}
-const [w,mean]=qs[idx];const others=shuffle(WORDS.filter(x=>x[1]!==mean)).slice(0,3).map(x=>x[1]);const opts=shuffle([mean,...others]);
-app.innerHTML=`<div class="card"><div class="progress"><div class="bar" style="width:${idx*10}%"></div></div>
-<p>${idx+1} / 10</p><div class="word">${w}</div><p>意味はどれ？</p>
-${opts.map(o=>`<button onclick="answer(this,'${o}','${mean}','${w}')">${o}</button>`).join("")}
-<button onclick="speak('${w}')">🔊 発音を聞く</button></div>`}
-function speak(w){const u=new SpeechSynthesisUtterance(w);u.lang="en-US";speechSynthesis.speak(u)}
-function answer(btn,o,mean,w){const ok=o===mean;btn.classList.add(ok?"correct":"wrong");if(ok)score++;else wrong.push(w);
-document.querySelectorAll("#app button").forEach(b=>b.disabled=true);
-setTimeout(()=>{idx++;show()},900)}
-function exportCode(){const code=btoa(unescape(encodeURIComponent(JSON.stringify(store))));if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(()=>alert("記録コードをコピーしたよ"),()=>prompt("このコードをコピーしてね",code))}else prompt("このコードをコピーしてね",code)}
-function importCode(){const code=prompt("記録コードを貼り付けてね");if(!code)return;try{const data=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!data||typeof data.days!=="object")throw 0;store.days={...data.days,...store.days};store.wrong=[...new Set([...(data.wrong||[]),...store.wrong])];save();renderCal();alert("記録を取り込んだよ")}catch(e){alert("コードが読めなかったよ。もう一度コピーし直してね")}}
-renderCal();
-document.getElementById("app").innerHTML=`<div class="card"><p>今日の10問に挑戦しよう！<br>3分で終わるよ</p><button class="primary" onclick="start()">スタート</button></div>`;
-</script></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中1英語 復習トレーニング</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok: #16a34a;
+      --ng: #dc2626;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 6px;
+    }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 8px 0 14px;
+    }
+    .sub-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .opt-btn:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+    .opt-btn.correct {
+      background: #dcfce7;
+      border-color: var(--ok);
+      color: #14532d;
+    }
+    .opt-btn.wrong {
+      background: #fee2e2;
+      border-color: var(--ng);
+      color: #7f1d1d;
+    }
+    .answer-box {
+      min-height: 54px;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .pool-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .word-chip {
+      padding: 8px 12px;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .word-chip.selected {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      display: none;
+    }
+    .feedback.ok { display: block; background: #dcfce7; color: #14532d; }
+    .feedback.ng { display: block; background: #fee2e2; color: #7f1d1d; }
+    .empty-msg { text-align: center; padding: 24px 0; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>中1英語 復習トレーニング</h1>
+      <div class="stats">
+        <span>正解数: <span id="stat-correct">0</span></span>
+        <span>解答数: <span id="stat-total">0</span></span>
+        <span>苦手問題: <span id="stat-weak">0</span></span>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-mode="vocab">単語4択</button>
+      <button class="tab-btn" data-mode="grammar">語順・文法</button>
+      <button class="tab-btn" data-mode="weak">苦手復習</button>
+    </nav>
+
+    <main class="card" id="app"></main>
+  </div>
+
+  <script>
+    const VOCAB_DATA = [
+      { id: "v1", category: "動詞", en: "study", ja: "勉強する" },
+      { id: "v2", category: "動詞", en: "practice", ja: "練習する" },
+      { id: "v3", category: "動詞", en: "enjoy", ja: "楽しむ" },
+      { id: "v4", category: "動詞", en: "visit", ja: "訪れる" },
+      { id: "v5", category: "動詞", en: "listen", ja: "聞く（耳を傾ける）" },
+      { id: "v6", category: "名詞", en: "library", ja: "図書館" },
+      { id: "v7", category: "名詞", en: "subject", ja: "教科" },
+      { id: "v8", category: "名詞", en: "favorite", ja: "お気に入りの" },
+      { id: "v9", category: "形容詞", en: "busy", ja: "忙しい" },
+      { id: "v10", category: "形容詞", en: "interesting", ja: "おもしろい・興味深い" },
+      { id: "v11", category: "曜日", en: "Wednesday", ja: "水曜日" },
+      { id: "v12", category: "月", en: "February", ja: "2月" }
+    ];
+
+    const GRAMMAR_DATA = [
+      {
+        id: "g1",
+        unit: "be動詞",
+        ja: "私は毎日忙しいです。",
+        words: ["I", "am", "busy", "every day."],
+        hint: "主語が I のときのbe動詞は am を使います。"
+      },
+      {
+        id: "g2",
+        unit: "一般動詞・疑問文",
+        ja: "あなたはサッカーが好きですか？",
+        words: ["Do", "you", "like", "soccer?"],
+        hint: "一般動詞の疑問文は先頭に Do を置きます。"
+      },
+      {
+        id: "g3",
+        unit: "三単現のs",
+        ja: "ケンは毎日英語を勉強します。",
+        words: ["Ken", "studies", "English", "every day."],
+        hint: "主語が Ken（三人称単数）なので study を studies にします。"
+      },
+      {
+        id: "g4",
+        unit: "助動詞 can",
+        ja: "彼女は上手に泳ぐことができます。",
+        words: ["She", "can", "swim", "well."],
+        hint: "can の後ろは動詞の原形を置きます。"
+      },
+      {
+        id: "g5",
+        unit: "現在進行形",
+        ja: "私たちは今、公園で走っています。",
+        words: ["We", "are", "running", "in the park", "now."],
+        hint: "「〜しているところです」は be動詞 + 動詞のing形 です。"
+      },
+      {
+        id: "g6",
+        unit: "疑問詞",
+        ja: "あなたの好きな教科は何ですか？",
+        words: ["What", "is", "your", "favorite", "subject?"],
+        hint: "疑問詞 What を文の先頭に置き、be動詞の疑問文の形にします。"
+      },
+      {
+        id: "g7",
+        unit: "過去形",
+        ja: "私は昨日、京都を訪れました。",
+        words: ["I", "visited", "Kyoto", "yesterday."],
+        hint: "昨日のことなので、規則動詞 visit に ed をつけます。"
+      }
+    ];
+
+    const STORAGE_KEY = "jh1_english_app_v1";
+    let state = loadState();
+    let currentMode = "vocab";
+    let currentQuestion = null;
+    let selectedChips = [];
+    let poolChips = [];
+    let answered = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { correct: 0, total: 0, weakIds: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById("stat-correct").textContent = state.correct;
+      document.getElementById("stat-total").textContent = state.total;
+      document.getElementById("stat-weak").textContent = state.weakIds.length;
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const uttr = new SpeechSynthesisUtterance(text);
+      uttr.lang = "en-US";
+      uttr.rate = 0.9;
+      window.speechSynthesis.speak(uttr);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function recordResult(id, isCorrect) {
+      state.total += 1;
+      if (isCorrect) {
+        state.correct += 1;
+        state.weakIds = state.weakIds.filter(x => x !== id);
+      } else {
+        if (!state.weakIds.includes(id)) state.weakIds.push(id);
+      }
+      saveState();
+    }
+
+    function pickNextQuestion() {
+      answered = false;
+      if (currentMode === "vocab") {
+        currentQuestion = { type: "vocab", data: VOCAB_DATA[Math.floor(Math.random() * VOCAB_DATA.length)] };
+      } else if (currentMode === "grammar") {
+        currentQuestion = { type: "grammar", data: GRAMMAR_DATA[Math.floor(Math.random() * GRAMMAR_DATA.length)] };
+      } else {
+        if (state.weakIds.length === 0) {
+          currentQuestion = null;
+        } else {
+          const targetId = state.weakIds[Math.floor(Math.random() * state.weakIds.length)];
+          const v = VOCAB_DATA.find(x => x.id === targetId);
+          const g = GRAMMAR_DATA.find(x => x.id === targetId);
+          currentQuestion = v ? { type: "vocab", data: v } : { type: "grammar", data: g };
+        }
+      }
+      render();
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      if (!currentQuestion) {
+        app.innerHTML = `<div class="empty-msg">現在、苦手登録された問題はありません。<br>単語や語順・文法に挑戦してみましょう。</div>`;
+        return;
+      }
+
+      if (currentQuestion.type === "vocab") {
+        renderVocab(app, currentQuestion.data);
+      } else {
+        renderGrammar(app, currentQuestion.data);
+      }
+    }
+
+    function renderVocab(app, item) {
+      const distractors = shuffle(VOCAB_DATA.filter(v => v.id !== item.id)).slice(0, 3);
+      const options = shuffle([item, ...distractors]);
+
+      app.innerHTML = `
+        <span class="badge">単語 / ${item.category}</span>
+        <div class="question-text">${item.en}</div>
+        <button class="sub-btn" id="speak-btn">発音を聞く</button>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="actions" style="margin-top: 16px;">
+          <button class="btn-primary" id="next-btn" style="display:none;">次の問題へ</button>
+        </div>
+      `;
+
+      document.getElementById("speak-btn").onclick = () => speak(item.en);
+      const optBox = document.getElementById("options");
+      const fb = document.getElementById("feedback");
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.onclick = pickNextQuestion;
+
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = opt.ja;
+        btn.onclick = () => {
+          if (answered) return;
+          answered = true;
+          const isOk = opt.id === item.id;
+          recordResult(item.id, isOk);
+          Array.from(optBox.children).forEach(b => b.disabled = true);
+          btn.classList.add(isOk ? "correct" : "wrong");
+          fb.className = `feedback ${isOk ? "ok" : "ng"}`;
+          fb.textContent = isOk
+            ? `正解です。「${item.en}」＝「${item.ja}」`
+            : `不正解です。正解は「${item.ja}」です。（苦手復習に追加しました）`;
+          nextBtn.style.display = "inline-block";
+        };
+        optBox.appendChild(btn);
+      });
+    }
+
+    function renderGrammar(app, item) {
+      if (!answered) {
+        selectedChips = [];
+        poolChips = shuffle(item.words.map((w, i) => ({ id: i, text: w })));
+      }
+
+      app.innerHTML = `
+        <span class="badge">文法 / ${item.unit}</span>
+        <div class="question-text">${item.ja}</div>
+        <div class="answer-box" id="answer-box"></div>
+        <div class="pool-box" id="pool-box"></div>
+        <div class="actions">
+          <button class="btn-primary" id="check-btn">判定する</button>
+          <button class="btn-secondary" id="reset-btn">やり直す</button>
+          <button class="btn-secondary" id="speak-sent-btn">正解を聞く</button>
+          <button class="btn-primary" id="next-btn" style="display:none;">次の問題へ</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      `;
+
+      const answerBox = document.getElementById("answer-box");
+      const poolBox = document.getElementById("pool-box");
+      const fb = document.getElementById("feedback");
+      const checkBtn = document.getElementById("check-btn");
+      const nextBtn = document.getElementById("next-btn");
+
+      function drawChips() {
+        answerBox.innerHTML = "";
+        poolBox.innerHTML = "";
+        selectedChips.forEach((chip, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "word-chip selected";
+          btn.textContent = chip.text;
+          btn.onclick = () => {
+            if (answered) return;
+            selectedChips.splice(idx, 1);
+            poolChips.push(chip);
+            drawChips();
+          };
+          answerBox.appendChild(btn);
+        });
+        poolChips.forEach((chip, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "word-chip";
+          btn.textContent = chip.text;
+          btn.onclick = () => {
+            if (answered) return;
+            poolChips.splice(idx, 1);
+            selectedChips.push(chip);
+            drawChips();
+          };
+          poolBox.appendChild(btn);
+        });
+      }
+
+      drawChips();
+
+      document.getElementById("reset-btn").onclick = () => {
+        if (answered) return;
+        poolChips = shuffle(item.words.map((w, i) => ({ id: i, text: w })));
+        selectedChips = [];
+        drawChips();
+      };
+
+      document.getElementById("speak-sent-btn").onclick = () => speak(item.words.join(" "));
+
+      checkBtn.onclick = () => {
+        if (answered) return;
+        const userAns = selectedChips.map(c => c.text).join(" ");
+        const correctAns = item.words.join(" ");
+        if (!userAns) return;
+        answered = true;
+        const isOk = userAns === correctAns;
+        recordResult(item.id, isOk);
+        fb.className = `feedback ${isOk ? "ok" : "ng"}`;
+        fb.textContent = isOk
+          ? `正解です。${correctAns}（${item.hint}）`
+          : `不正解です。正解は「${correctAns}」です。ポイント：${item.hint}`;
+        checkBtn.style.display = "none";
+        nextBtn.style.display = "inline-block";
+      };
+
+      nextBtn.onclick = pickNextQuestion;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        pickNextQuestion();
+      });
+    });
+
+    updateStats();
+    pickNextQuestion();
+  </script>
+</body>
+</html>
