@@ -222,6 +222,14 @@
       flex-wrap: wrap;
       gap: 8px;
       align-content: flex-start;
+      align-items: center;
+    }
+    .punct-fixed {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 0 4px;
+      user-select: none;
     }
     .pool-box {
       display: flex;
@@ -253,11 +261,6 @@
       border-color: var(--orange-soft);
       color: #C7B9AC;
       opacity: 0.55;
-    }
-    .chip.punct {
-      min-width: 44px;
-      padding: 8px 10px;
-      font-size: 17px;
     }
     .fb {
       border-radius: 12px;
@@ -514,26 +517,28 @@
     const GOAL_SEC = 180;
     const GOAL_VOCAB = 10;
     const GOAL_GRAMMAR = 5;
-    const AUTO_ADVANCE_MS = 2000;
+    const AUTO_ADVANCE_MS = 950;
     const STORAGE_KEY = "jh1_sunshine_3min_v2";
     const LEGACY_KEYS = ["jh1_sunshine_3min_v1"];
     const VOCAB = (typeof VOCAB_DATA !== "undefined" && Array.isArray(VOCAB_DATA)) ? VOCAB_DATA : [];
 
     const GRAMMAR = [
-      { id: "g1", p: 12, unit: "be動詞", ja: "私は大阪出身です。", words: ["I", "am", "from", "Osaka"], punct: ".", hint: "be from 〜 で「〜出身」。", example: "I am from Osaka." },
-      { id: "g2", p: 23, unit: "be動詞・否定", ja: "彼は私の友だちではありません。", words: ["He", "is", "not", "my", "friend"], punct: ".", hint: "be動詞の後ろに not。", example: "He is not my friend." },
-      { id: "g3", p: 30, unit: "一般動詞・否定", ja: "私はテニスをしません。", words: ["I", "do", "not", "play", "tennis"], punct: ".", hint: "一般動詞の否定は do not。", example: "I do not play tennis." },
-      { id: "g4", p: 31, unit: "一般動詞・疑問", ja: "あなたは毎日音楽を聞きますか？", words: ["Do", "you", "listen", "to music", "every day"], punct: "?", hint: "文頭に Do を置く。", example: "Do you listen to music every day?" },
-      { id: "g5", p: 34, unit: "How many", ja: "あなたは本を何冊持っていますか？", words: ["How", "many", "books", "do", "you", "have"], punct: "?", hint: "How many の後ろは複数形。", example: "How many books do you have?" },
-      { id: "g6", p: 52, unit: "Who", ja: "あの少年はだれですか？", words: ["Who", "is", "that", "boy"], punct: "?", hint: "人をたずねる疑問詞は Who。", example: "Who is that boy?" },
-      { id: "g7", p: 55, unit: "What", ja: "あなたの好きな教科は何ですか？", words: ["What", "is", "your", "favorite", "subject"], punct: "?", hint: "What + be動詞の疑問文。", example: "What is your favorite subject?" },
-      { id: "g8", p: 62, unit: "三単現", ja: "ケンは毎日英語を勉強します。", words: ["Ken", "studies", "English", "every day"], punct: ".", hint: "study → studies。", example: "Ken studies English every day." },
-      { id: "g9", p: 62, unit: "Does", ja: "彼女は放課後ピアノを弾きますか？", words: ["Does", "she", "play", "the piano", "after school"], punct: "?", hint: "Does の後ろは原形 play。", example: "Does she play the piano after school?" },
-      { id: "g10", p: 72, unit: "Why・頻度", ja: "なぜあなたはいつも一生懸命勉強するのですか？", words: ["Why", "do", "you", "always", "study", "hard"], punct: "?", hint: "always は一般動詞の前。", example: "Why do you always study hard?" },
-      { id: "g11", p: 100, unit: "現在進行形", ja: "私たちは今、公園で走っています。", words: ["We", "are", "running", "in the park", "now"], punct: ".", hint: "be動詞 + ing形。", example: "We are running in the park now." },
-      { id: "g12", p: 110, unit: "過去・疑問", ja: "あなたは昨夜何をしましたか？", words: ["What", "did", "you", "do", "last night"], punct: "?", hint: "did の後ろは原形 do。", example: "What did you do last night?" },
-      { id: "g13", p: 113, unit: "過去・規則", ja: "私は昨日、京都を訪れました。", words: ["I", "visited", "Kyoto", "yesterday"], punct: ".", hint: "visit + ed。", example: "I visited Kyoto yesterday." },
-      { id: "g14", p: 124, unit: "be過去", ja: "彼らは昨日、図書館にいました。", words: ["They", "were", "in the library", "yesterday"], punct: ".", hint: "They の過去は were。", example: "They were in the library yesterday." }
+      { id: "g1", p: 12, unit: "be動詞", ja: "私は大阪出身です。", words: ["I", "am", "from", "Osaka"], punct: ".", hint: "be from 〜 で「〜出身」。" },
+      { id: "g2", p: 23, unit: "be動詞・否定", ja: "彼は私の友だちではありません。", words: ["He", "is", "not", "my", "friend"], punct: ".", hint: "be動詞の後ろに not。" },
+      { id: "g3", p: 30, unit: "一般動詞・否定", ja: "私はテニスをしません。", words: ["I", "do", "not", "play", "tennis"], punct: ".", hint: "一般動詞の否定は do not。" },
+      { id: "g4", p: 31, unit: "一般動詞・疑問", ja: "あなたは毎日音楽を聞きますか？", words: ["Do", "you", "listen", "to music", "every day"], punct: "?", hint: "文頭に Do を置く。" },
+      { id: "g5", p: 34, unit: "How many", ja: "あなたは本を何冊持っていますか？", words: ["How", "many", "books", "do", "you", "have"], punct: "?", hint: "How many の後ろは複数形。" },
+      { id: "g6", p: 52, unit: "Who", ja: "あの少年はだれですか？", words: ["Who", "is", "that", "boy"], punct: "?", hint: "人をたずねる疑問詞は Who。" },
+      { id: "g7", p: 55, unit: "What", ja: "あなたの好きな教科は何ですか？", words: ["What", "is", "your", "favorite", "subject"], punct: "?", hint: "What + be動詞の疑問文。" },
+      { id: "g8", p: 62, unit: "三単現", tag: "s3", ja: "ケンは毎日英語を勉強します。", words: ["Ken", "studies", "English", "every day"], punct: ".", hint: "主語が単数・現在のときは studies。" },
+      { id: "g9", p: 62, unit: "三単現・疑問", tag: "s3", ja: "彼女は放課後ピアノを弾きますか？", words: ["Does", "she", "play", "the piano", "after school"], punct: "?", hint: "Does の後ろは原形 play。" },
+      { id: "g15", p: 62, unit: "三単現・否定", tag: "s3", ja: "彼は毎日サッカーをしません。", words: ["He", "does", "not", "play", "soccer"], punct: ".", hint: "does not + 動詞の原形。" },
+      { id: "g16", p: 62, unit: "三単現", tag: "s3", ja: "私の妹は音楽をとても楽しみます。", words: ["My", "sister", "enjoys", "music", "very much"], punct: ".", hint: "My sister に合わせて enjoys。" },
+      { id: "g10", p: 72, unit: "Why・頻度", ja: "なぜあなたはいつも一生懸命勉強するのですか？", words: ["Why", "do", "you", "always", "study", "hard"], punct: "?", hint: "always は一般動詞の前。" },
+      { id: "g11", p: 100, unit: "現在進行形", ja: "私たちは今、公園で走っています。", words: ["We", "are", "running", "in the park", "now"], punct: ".", hint: "be動詞 + ing形。" },
+      { id: "g12", p: 110, unit: "過去・疑問", ja: "あなたは昨夜何をしましたか？", words: ["What", "did", "you", "do", "last night"], punct: "?", hint: "did の後ろは原形 do。" },
+      { id: "g13", p: 113, unit: "過去・規則", ja: "私は昨日、京都を訪れました。", words: ["I", "visited", "Kyoto", "yesterday"], punct: ".", hint: "visit + ed。" },
+      { id: "g14", p: 124, unit: "be過去", ja: "彼らは昨日、図書館にいました。", words: ["They", "were", "in the library", "yesterday"], punct: ".", hint: "They の過去は were。" }
     ];
 
     function dateKey(d = new Date()) {
@@ -689,12 +694,21 @@
       return a;
     }
 
-    // 重複なしで問題セットを生成（不足分のみ補完し、直前と同一IDは連続させない）
-    function buildQuestionSet(sourceList, count) {
+    function buildQuestionSet(sourceList, count, requiredTag = null) {
       if (!Array.isArray(sourceList) || !sourceList.length) return [];
       const filtered = sourceList.filter(x => inRange(x.p));
       const set = [];
       const usedIds = new Set();
+
+      if (requiredTag) {
+        const tagPool = shuffle(filtered.filter(x => x.tag === requiredTag));
+        const fallbackTagPool = tagPool.length ? tagPool : shuffle(sourceList.filter(x => x.tag === requiredTag));
+        if (fallbackTagPool.length) {
+          const first = fallbackTagPool[0];
+          set.push(first);
+          usedIds.add(first.id);
+        }
+      }
 
       for (const item of shuffle(filtered)) {
         if (set.length >= count) break;
@@ -713,31 +727,18 @@
         }
       }
 
-      if (set.length < count) {
-        const cyclePool = shuffle(sourceList);
-        let prevId = set.length ? set[set.length - 1].id : null;
-        while (set.length < count) {
-          const candidates = cyclePool.filter(x => x.id !== prevId);
-          const pickPool = candidates.length ? candidates : cyclePool;
-          const chosen = pickPool[set.length % pickPool.length];
-          set.push(chosen);
-          prevId = chosen.id;
-        }
-      } else {
-        // 補完で連続したケースの念押し調整
-        for (let i = 1; i < set.length; i++) {
-          if (set[i].id === set[i - 1].id) {
-            const swapIdx = set.findIndex((x, j) => j > i && x.id !== set[i - 1].id && (!set[i + 1] || x.id !== set[i + 1].id));
-            if (swapIdx !== -1) {
-              const tmp = set[i];
-              set[i] = set[swapIdx];
-              set[swapIdx] = tmp;
-            }
+      const shuffled = shuffle(set);
+      for (let i = 1; i < shuffled.length; i++) {
+        if (shuffled[i].id === shuffled[i - 1].id) {
+          const swapIdx = shuffled.findIndex((x, j) => j > i && x.id !== shuffled[i - 1].id);
+          if (swapIdx !== -1) {
+            const tmp = shuffled[i];
+            shuffled[i] = shuffled[swapIdx];
+            shuffled[swapIdx] = tmp;
           }
         }
       }
-
-      return set;
+      return shuffled;
     }
 
     function vocabCategory(item) {
@@ -785,7 +786,7 @@
       session = {
         finished: false,
         vocabSet: buildQuestionSet(VOCAB, GOAL_VOCAB),
-        grammarSet: buildQuestionSet(GRAMMAR, GOAL_GRAMMAR),
+        grammarSet: buildQuestionSet(GRAMMAR, GOAL_GRAMMAR, "s3"),
         vocabIndex: 0,
         grammarIndex: 0,
         vocabDone: 0,
@@ -871,7 +872,7 @@
         const item = session.vocabSet[session.vocabIndex % session.vocabSet.length];
         currentQ = item ? { type: "vocab", item } : null;
       } else if (mode === "grammar") {
-        if (!session.grammarSet.length) session.grammarSet = buildQuestionSet(GRAMMAR, GOAL_GRAMMAR);
+        if (!session.grammarSet.length) session.grammarSet = buildQuestionSet(GRAMMAR, GOAL_GRAMMAR, "s3");
         const item = session.grammarSet[session.grammarIndex % session.grammarSet.length];
         currentQ = item ? { type: "grammar", item } : null;
       } else {
@@ -980,14 +981,14 @@
     function resetGrammarChips(item) {
       answered = false;
       selectedOrder = [];
-      const raw = item.words.map((w, i) => ({ uid: `w${i}`, text: w, isPunct: false }));
-      raw.push({ uid: "p0", text: item.punct || ".", isPunct: true });
+      const raw = item.words.map((w, i) => ({ uid: `w${i}`, text: w }));
       chipsAll = shuffle(raw);
     }
 
     function renderGrammar(area, actRow, item) {
       resetGrammarChips(item);
       const step = mode === "grammar" ? `今回の進み具合 語順 ${Math.min(session.grammarDone + 1, GOAL_GRAMMAR)}/${GOAL_GRAMMAR}` : "苦手復習";
+      const punctChar = item.punct || ".";
 
       area.innerHTML = `
         <div class="q-head">
@@ -1012,7 +1013,7 @@
           if (!c) return;
           const b = document.createElement("button");
           b.type = "button";
-          b.className = c.isPunct ? "chip placed punct" : "chip placed";
+          b.className = "chip placed";
           b.textContent = c.text;
           b.onclick = () => {
             if (answered) return;
@@ -1022,11 +1023,16 @@
           ansBox.appendChild(b);
         });
 
+        const fixed = document.createElement("span");
+        fixed.className = "punct-fixed";
+        fixed.textContent = punctChar;
+        ansBox.appendChild(fixed);
+
         chipsAll.forEach(c => {
           const isUsed = selectedOrder.includes(c.uid);
           const b = document.createElement("button");
           b.type = "button";
-          b.className = (c.isPunct ? "chip punct" : "chip") + (isUsed ? " used" : "");
+          b.className = "chip" + (isUsed ? " used" : "");
           b.textContent = c.text;
           b.onclick = () => {
             if (answered || isUsed) return;
@@ -1055,15 +1061,13 @@
             if (answered) return;
             if (!selectedOrder.length) {
               fb.className = "fb show ng";
-              fb.textContent = "× チップを選んでから判定してください。";
+              fb.textContent = "× 単語チップを選んでから判定してください。";
               return;
             }
             answered = true;
-            const chosen = selectedOrder.map(uid => chipsAll.find(x => x.uid === uid)).filter(Boolean);
-            const uWords = chosen.filter(c => !c.isPunct).map(c => c.text);
-            const uPunct = chosen.filter(c => c.isPunct).map(c => c.text).join("");
-            const uSent = formatSentence(uWords, uPunct);
-            const aSent = formatSentence(item.words, item.punct);
+            const uWords = selectedOrder.map(uid => chipsAll.find(x => x.uid === uid)?.text).filter(Boolean);
+            const uSent = formatSentence(uWords, punctChar);
+            const aSent = formatSentence(item.words, punctChar);
             const ok = uSent === aSent;
             recordAnswer(item.id, "grammar", ok, { type: "語順", q: item.ja, a: aSent });
             fb.className = `fb show ${ok ? "ok" : "ng"}`;
@@ -1205,7 +1209,7 @@
       if (session.finished) return;
       if (mode !== "weak") {
         session.vocabSet = buildQuestionSet(VOCAB, GOAL_VOCAB);
-        session.grammarSet = buildQuestionSet(GRAMMAR, GOAL_GRAMMAR);
+        session.grammarSet = buildQuestionSet(GRAMMAR, GOAL_GRAMMAR, "s3");
         session.vocabIndex = 0;
         session.grammarIndex = 0;
         session.vocabDone = 0;
